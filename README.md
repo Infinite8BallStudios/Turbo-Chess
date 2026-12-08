@@ -1,1 +1,1 @@
-This is my chess game that is made with Ai and I hope U like playing this game with mixed rules
+This is my chess game that is made with Ai and I hope U like playing this game with mixed rules. to use this U have to dowload the raw file then upload it to ur browser sorry if U play moble im not sure how to make that happen.
