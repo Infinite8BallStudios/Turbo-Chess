@@ -1,0 +1,3717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Turbo Chess V1</title>
+<style>
+  :root {
+    --bg-primary: #050706;
+    --bg-secondary: #0a1b11;
+    --card-bg: rgba(7, 20, 12, 0.93);
+    --text-main: #ecfdf3;
+    --text-muted: #86efac;
+    --accent: #22c55e;
+    --accent-2: #15803d;
+    --border: rgba(34, 197, 94, 0.28);
+    --light-sq: #f0d9b5;
+    --dark-sq: #b58863;
+    --highlight: rgba(34, 197, 94, 0.55);
+    --last-move: rgba(250, 204, 21, 0.35);
+    --check-sq: rgba(239, 68, 68, 0.65);
+    --hint-sq: rgba(56, 189, 248, 0.55);
+    --ball-opacity: 0.0;
+    --board-radius: 14px;
+    --piece-scale: 1;
+    --texture-overlay: none;
+    --piece-stroke-w: 1.25px;
+  }
+
+  body[data-theme="classic"] {
+    --bg-primary: #2a180d;
+    --bg-secondary: #4a2c18;
+    --card-bg: rgba(38, 22, 12, 0.93);
+    --text-main: #fef3c7;
+    --text-muted: #fcd34d;
+    --accent: #d97706;
+    --accent-2: #92400e;
+    --border: rgba(251, 191, 36, 0.28);
+    --light-sq: #f0d9b5;
+    --dark-sq: #b58863;
+    --highlight: rgba(217, 119, 6, 0.55);
+    --last-move: rgba(250, 204, 21, 0.35);
+    --check-sq: rgba(239, 68, 68, 0.65);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="classic"] {
+    background:
+      repeating-linear-gradient(
+        86deg,
+        rgba(255, 214, 153, 0.05) 0px,
+        rgba(255, 214, 153, 0.05) 6px,
+        rgba(20, 10, 4, 0.14) 6px,
+        rgba(20, 10, 4, 0.14) 14px,
+        rgba(140, 82, 40, 0.07) 14px,
+        rgba(140, 82, 40, 0.07) 26px
+      ),
+      radial-gradient(circle at top right, var(--bg-secondary), var(--bg-primary) 75%);
+    background-size: 28px 28px, cover;
+  }
+
+  body[data-theme="calm-gray"] {
+    --bg-primary: #181a1d;
+    --bg-secondary: #23272c;
+    --card-bg: rgba(34, 38, 43, 0.94);
+    --text-main: #e6e8eb;
+    --text-muted: #a6adb6;
+    --accent: #9aa3ae;
+    --accent-2: #6c7580;
+    --border: rgba(203, 213, 225, 0.16);
+    --light-sq: #dcdcdc;
+    --dark-sq: #8e969f;
+    --highlight: rgba(148, 163, 184, 0.45);
+    --last-move: rgba(203, 213, 225, 0.32);
+    --check-sq: rgba(217, 119, 119, 0.52);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="eight-ball"] {
+    --bg-primary: #090b10;
+    --bg-secondary: #121622;
+    --card-bg: rgba(16, 20, 32, 0.92);
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --accent: #f8fafc;
+    --accent-2: #64748b;
+    --border: rgba(255, 255, 255, 0.18);
+    --light-sq: rgba(241, 245, 249, 0.88);
+    --dark-sq: rgba(15, 23, 42, 0.9);
+    --highlight: rgba(148, 163, 184, 0.55);
+    --last-move: rgba(251, 191, 36, 0.38);
+    --check-sq: rgba(248, 113, 113, 0.65);
+    --ball-opacity: 0.24;
+  }
+
+  body[data-theme="midnight"] {
+    --bg-primary: #0b1020;
+    --bg-secondary: #131b33;
+    --card-bg: rgba(20, 29, 54, 0.9);
+    --text-main: #f4f7ff;
+    --text-muted: #9fb0d6;
+    --accent: #38bdf8;
+    --accent-2: #a855f7;
+    --border: rgba(255, 255, 255, 0.14);
+    --light-sq: #e6ecf8;
+    --dark-sq: #334155;
+    --highlight: rgba(56, 189, 248, 0.45);
+    --last-move: rgba(250, 204, 21, 0.35);
+    --check-sq: rgba(239, 68, 68, 0.55);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="neon"] {
+    --bg-primary: #070614;
+    --bg-secondary: #120f29;
+    --card-bg: rgba(21, 17, 46, 0.9);
+    --text-main: #fdf4ff;
+    --text-muted: #c4b5fd;
+    --accent: #22d3ee;
+    --accent-2: #f472b6;
+    --border: rgba(34, 211, 238, 0.24);
+    --light-sq: #2e1065;
+    --dark-sq: #0f172a;
+    --highlight: rgba(34, 211, 238, 0.45);
+    --last-move: rgba(244, 114, 182, 0.38);
+    --check-sq: rgba(251, 113, 133, 0.65);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="emerald"] {
+    --bg-primary: #071914;
+    --bg-secondary: #0d2b22;
+    --card-bg: rgba(12, 42, 33, 0.9);
+    --text-main: #ecfdf5;
+    --text-muted: #a7f3d0;
+    --accent: #34d399;
+    --accent-2: #fbbf24;
+    --border: rgba(52, 211, 153, 0.22);
+    --light-sq: #d1fae5;
+    --dark-sq: #065f46;
+    --highlight: rgba(52, 211, 153, 0.45);
+    --last-move: rgba(251, 191, 36, 0.35);
+    --check-sq: rgba(239, 68, 68, 0.55);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="black-green"] {
+    --bg-primary: #050706;
+    --bg-secondary: #0a1b11;
+    --card-bg: rgba(7, 20, 12, 0.93);
+    --text-main: #ecfdf3;
+    --text-muted: #86efac;
+    --accent: #22c55e;
+    --accent-2: #15803d;
+    --border: rgba(34, 197, 94, 0.28);
+    --light-sq: #f0d9b5;
+    --dark-sq: #b58863;
+    --highlight: rgba(34, 197, 94, 0.55);
+    --last-move: rgba(250, 204, 21, 0.35);
+    --check-sq: rgba(239, 68, 68, 0.65);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="crimson-noir"] {
+    --bg-primary: #0d0608;
+    --bg-secondary: #260b12;
+    --card-bg: rgba(26, 10, 14, 0.92);
+    --text-main: #fff1f2;
+    --text-muted: #fda4af;
+    --accent: #fb7185;
+    --accent-2: #be123c;
+    --border: rgba(251, 113, 133, 0.24);
+    --light-sq: #ffe4e6;
+    --dark-sq: #4c0519;
+    --highlight: rgba(251, 113, 133, 0.48);
+    --last-move: rgba(253, 164, 175, 0.35);
+    --check-sq: rgba(250, 204, 21, 0.55);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="royal-gold"] {
+    --bg-primary: #120d05;
+    --bg-secondary: #291e0b;
+    --card-bg: rgba(28, 21, 9, 0.92);
+    --text-main: #fefce8;
+    --text-muted: #fde047;
+    --accent: #facc15;
+    --accent-2: #ca8a04;
+    --border: rgba(250, 204, 21, 0.25);
+    --light-sq: #fef08a;
+    --dark-sq: #422006;
+    --highlight: rgba(250, 204, 21, 0.48);
+    --last-move: rgba(254, 240, 138, 0.35);
+    --check-sq: rgba(239, 68, 68, 0.65);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="arctic-frost"] {
+    --bg-primary: #07111a;
+    --bg-secondary: #0f2537;
+    --card-bg: rgba(11, 27, 41, 0.92);
+    --text-main: #f0f9ff;
+    --text-muted: #bae6fd;
+    --accent: #7dd3fc;
+    --accent-2: #0284c7;
+    --border: rgba(125, 211, 252, 0.24);
+    --light-sq: #e0f2fe;
+    --dark-sq: #0c4a6e;
+    --highlight: rgba(125, 211, 252, 0.48);
+    --last-move: rgba(186, 230, 253, 0.35);
+    --check-sq: rgba(248, 113, 113, 0.65);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="sunset-ember"] {
+    --bg-primary: #140805;
+    --bg-secondary: #2e1209;
+    --card-bg: rgba(31, 14, 8, 0.92);
+    --text-main: #fff7ed;
+    --text-muted: #fdba74;
+    --accent: #fb923c;
+    --accent-2: #ea580c;
+    --border: rgba(251, 146, 60, 0.25);
+    --light-sq: #fed7aa;
+    --dark-sq: #431407;
+    --highlight: rgba(251, 146, 60, 0.48);
+    --last-move: rgba(254, 215, 170, 0.35);
+    --check-sq: rgba(239, 68, 68, 0.65);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-theme="obsidian-violet"] {
+    --bg-primary: #0b0714;
+    --bg-secondary: #1d1036;
+    --card-bg: rgba(21, 12, 38, 0.92);
+    --text-main: #f5f3ff;
+    --text-muted: #ddd6fe;
+    --accent: #a78bfa;
+    --accent-2: #7c3aed;
+    --border: rgba(167, 139, 250, 0.25);
+    --light-sq: #ede9fe;
+    --dark-sq: #2e1065;
+    --highlight: rgba(167, 139, 250, 0.48);
+    --last-move: rgba(221, 214, 254, 0.35);
+    --check-sq: rgba(248, 113, 113, 0.65);
+    --ball-opacity: 0.0;
+  }
+
+  body[data-texture="matte"] { --texture-overlay: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 0); }
+  body[data-texture="carbon"] { --texture-overlay: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 6px); }
+  body[data-texture="woodgrain"] { --texture-overlay: repeating-linear-gradient(90deg, rgba(255,220,170,0.03) 0px, rgba(255,220,170,0.03) 8px, rgba(0,0,0,0.04) 8px, rgba(0,0,0,0.04) 16px); }
+  body[data-texture="none"] { --texture-overlay: none; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background:
+      var(--texture-overlay),
+      radial-gradient(circle at top right, var(--bg-secondary), var(--bg-primary) 72%);
+    background-size: 16px 16px, cover;
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  @keyframes boardShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-5px, 3px); }
+    40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+  }
+
+  .board-shake {
+    animation: boardShake 0.24s ease;
+  }
+
+  body.board-zoomed header.topbar { display: none; }
+  body.board-zoomed .app-shell { max-width: 100%; padding: 12px; }
+  body.board-zoomed .play-grid { grid-template-columns: 1fr; }
+  body.board-zoomed .play-grid > .panel-card:nth-child(2) { display: none; }
+  body.board-zoomed .board-secondary-controls { display: none; }
+
+  .zoom-focus-card.zoomed {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+
+  .zoom-focus-card.zoomed .board-stage {
+    max-width: min(86vw, 470px);
+  }
+
+  .zoom-focus-card.zoomed .square {
+    font-size: clamp(28px, 5vw, 44px);
+  }
+
+  .zoom-focus-card.zoomed .shift-grid {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .zoom-focus-card.zoomed .shift-grid .btn {
+    padding: 13px 14px;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .zoom-focus-card.zoomed .anomaly-big-btn {
+    padding: 12px 18px;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+
+  .zoom-focus-card.zoomed .status-banner {
+    font-size: 1rem;
+    padding: 12px 16px;
+  }
+
+  .exit-zoom-btn { display: none; }
+  .zoom-focus-card.zoomed .exit-zoom-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+  .eight-ball {
+    position: relative;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0.08) 18%, transparent 36%),
+      radial-gradient(circle at 35% 32%, #3a4152 0%, #111319 52%, #040508 100%);
+    box-shadow:
+      inset -8px -10px 18px rgba(0, 0, 0, 0.85),
+      inset 4px 4px 10px rgba(255, 255, 255, 0.16),
+      0 10px 24px rgba(0, 0, 0, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .eight-ball::after {
+    content: "8";
+    width: 46%;
+    height: 46%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 85%, #cbd5e1 100%);
+    color: #090b10;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    line-height: 1;
+  }
+
+  .ball-title { width: 38px; height: 38px; }
+  .ball-title::after { font-size: 15px; }
+
+  .bg-eight-ball {
+    position: fixed;
+    right: -120px;
+    bottom: -120px;
+    width: 540px;
+    height: 540px;
+    opacity: var(--ball-opacity);
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.25s ease;
+  }
+  .bg-eight-ball::after { font-size: 195px; }
+
+  .board-eight-ball-backdrop {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: 72%;
+    height: 72%;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.25s ease;
+  }
+  .board-eight-ball-backdrop::after { font-size: clamp(80px, 14vw, 150px); }
+  body[data-theme="eight-ball"] .board-eight-ball-backdrop { opacity: 0.22; }
+
+  .app-shell {
+    position: relative;
+    z-index: 2;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 20px 44px;
+  }
+
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 18px;
+    backdrop-filter: blur(12px);
+    margin-bottom: 18px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { font-size: 1.32rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+  .brand-credit { font-size: 0.76rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
+  .badge-v1 {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #090b10;
+    text-transform: uppercase;
+  }
+  .brand-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tab-btn {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: var(--accent); }
+  .tab-btn.active { background: var(--accent); color: #090b10; border-color: var(--accent); }
+
+  .theme-select, .input-field {
+    background: rgba(0, 0, 0, 0.28);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    backdrop-filter: blur(12px);
+    background-image: var(--texture-overlay);
+    background-size: 16px 16px;
+  }
+
+  .launcher-card {
+    max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 24px 20px;
+  }
+
+  .beta-soon-card {
+    max-width: 680px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 36px 24px;
+  }
+
+  .beta-soon-msg {
+    margin-top: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 18px 0 20px;
+    text-align: left;
+  }
+
+  .mode-option {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    color: var(--text-main);
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .mode-option:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .mode-option.selected {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.13);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .mode-name { font-weight: 800; font-size: 0.98rem; margin-bottom: 4px; color: var(--accent); }
+  .mode-desc { font-size: 0.82rem; color: var(--text-muted); line-height: 1.4; }
+
+  .play-grid {
+    display: grid;
+    grid-template-columns: minmax(290px, 410px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    .play-grid { grid-template-columns: 1fr; }
+  }
+
+  .board-stage {
+    position: relative;
+    width: 100%;
+    max-width: 368px;
+    margin: 0 auto;
+    aspect-ratio: 8 / 12;
+    border-radius: var(--board-radius);
+    background: rgba(0, 0, 0, 0.34);
+    border: 2px solid var(--border);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48);
+    overflow: hidden;
+  }
+
+  .chessboard {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(12, 1fr);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    transform-origin: center center;
+  }
+
+  .chessboard.flipping-anim {
+    transform: rotate(180deg) scale(0.96);
+    opacity: 0.72;
+  }
+
+  .chessboard.flipping-anim .piece {
+    transform: rotate(-180deg) scale(var(--piece-scale));
+  }
+
+  .turn-banner-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 7, 6, 0.52);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .turn-banner-overlay.visible { opacity: 1; }
+
+  .turn-banner-pill {
+    background: var(--card-bg);
+    color: var(--text-main);
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    padding: 14px 28px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    transform: translateY(8px) scale(0.95);
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .turn-banner-overlay.visible .turn-banner-pill { transform: translateY(0) scale(1); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: var(--card-bg);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 18px;
+    max-width: 430px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+  }
+
+  .promo-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .square {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(21px, 3.6vw, 33px);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.16s ease;
+  }
+
+  .square.void {
+    background: transparent;
+    cursor: default;
+  }
+
+  .square.center-seam {
+    border-right: 2px solid rgba(255, 255, 255, 0.55);
+  }
+
+  .square.light { background: var(--light-sq); color: #1e293b; }
+  .square.dark { background: var(--dark-sq); color: #f8fafc; }
+
+  .coord-rank, .coord-file {
+    position: absolute;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0.78;
+    z-index: 4;
+  }
+  .coord-rank { top: 3px; left: 3px; }
+  .coord-file { bottom: 2px; right: 3px; }
+
+  .square.selected {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+    z-index: 3;
+  }
+
+  .square.last-move { box-shadow: inset 0 0 0 999px var(--last-move); }
+
+  .square.hint-sq {
+    outline: 3px dashed #38bdf8;
+    outline-offset: -3px;
+    box-shadow: inset 0 0 0 999px var(--hint-sq);
+    z-index: 3;
+  }
+
+  .square.legal::after {
+    content: "";
+    width: 28%;
+    height: 28%;
+    border-radius: 50%;
+    background: var(--highlight);
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    pointer-events: none;
+  }
+
+  .square.legal.has-piece::after {
+    width: 84%;
+    height: 84%;
+    border-radius: 50%;
+    background: transparent;
+    border: 3px solid var(--highlight);
+  }
+
+  .square.in-check { box-shadow: inset 0 0 0 999px var(--check-sq); }
+
+  .piece {
+    line-height: 1;
+    font-weight: 800;
+    font-size: 1em;
+    transform: scale(var(--piece-scale));
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-text-stroke-width: var(--piece-stroke-w);
+    paint-order: stroke fill;
+    position: relative;
+  }
+
+  .piece.piece-white {
+    color: #ffffff;
+    -webkit-text-stroke-color: #14171f;
+  }
+
+  .piece.piece-black {
+    color: #12151c;
+    -webkit-text-stroke-color: rgba(255, 255, 255, 0.72);
+  }
+
+  .piece.rocket-pawn { transform: rotate(180deg) scale(var(--piece-scale)); }
+
+  .rocket-fin {
+    position: absolute;
+    bottom: -4px;
+    font-size: 0.38em;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+  }
+
+  body[data-piece-fill="outline"] .piece.piece-white {
+    color: rgba(255, 255, 255, 0.14);
+    -webkit-text-stroke-color: #f8fafc;
+    -webkit-text-stroke-width: 1.4px;
+  }
+
+  body[data-piece-fill="outline"] .piece.piece-black {
+    color: rgba(18, 21, 28, 0.14);
+    -webkit-text-stroke-color: #12151c;
+    -webkit-text-stroke-width: 1.4px;
+  }
+
+  body[data-piece-style="sculpted"] .piece { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.45)); }
+  body[data-piece-style="glow"] .piece {
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  }
+  body[data-piece-style="arcade"] .piece {
+    background: rgba(9, 11, 16, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+    width: 78%;
+    height: 78%;
+    font-size: 0.76em;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2), 0 4px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .rocket-hud {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(234, 88, 12, 0.18);
+    border: 1px solid #fb923c;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .rocket-hud.active { display: flex; }
+
+  .shift-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .board-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .btn {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: #090b10; border-color: var(--accent); }
+
+  .status-banner {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .section-title {
+    font-size: 1.04rem;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .section-desc { font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px; }
+
+  .bot-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .bot-card {
+    text-align: left;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    color: var(--text-main);
+    cursor: pointer;
+  }
+
+  .bot-card:hover { border-color: var(--accent); }
+  .bot-card.active {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .bot-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .bot-name { font-weight: 700; font-size: 0.94rem; }
+  .diff-pill { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+  .diff-easy { background: rgba(74, 222, 128, 0.2); color: #86efac; }
+  .diff-medium { background: rgba(250, 204, 21, 0.2); color: #fde047; }
+  .diff-hard { background: rgba(251, 146, 60, 0.2); color: #fdba74; }
+  .diff-extreme { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
+  .bot-style { font-size: 0.78rem; color: var(--accent); font-weight: 600; margin-bottom: 4px; }
+  .bot-bio { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
+
+  .custom-bot-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .custom-bot-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .move-log {
+    max-height: 165px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .learn-layout { display: grid; grid-template-columns: 310px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .learn-layout { grid-template-columns: 1fr; } }
+
+  .teacher-bot-btn {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 16px 14px;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .teacher-avatar {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, var(--accent), var(--accent-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #090b10;
+    font-weight: 900;
+  }
+
+  .lesson-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .lesson-item-btn {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .lesson-item-btn.active { border-color: var(--accent); background: rgba(255, 255, 255, 0.13); }
+
+  .quiz-box { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 14px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+
+  .puzzle-grid { display: grid; grid-template-columns: minmax(290px, 420px) 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .puzzle-grid { grid-template-columns: 1fr; } }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-box { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .stat-num { font-size: 1.45rem; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+
+  .achieve-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 10px; }
+  .achieve-card { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+  .achieve-card.unlocked { border-color: var(--accent); background: rgba(255, 255, 255, 0.1); }
+
+  .profile-layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .profile-layout { grid-template-columns: 1fr; } }
+
+  .custom-drawer { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .custom-drawer.open { display: block; }
+  .custom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+  .custom-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; }
+
+  .admin-box { max-width: 580px; }
+  .admin-row { display: flex; gap: 10px; margin: 12px 0; }
+  .admin-tools { display: none; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .admin-tools.unlocked { display: block; }
+</style>
+</head>
+<body data-theme="black-green" data-texture="carbon" data-piece-style="sculpted" data-piece-fill="filled">
+  <div class="eight-ball bg-eight-ball" aria-hidden="true"></div>
+
+  <div id="promoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
+    <div class="modal-card">
+      <h3 id="promoTitle">Promote Your Pawn</h3>
+      <p class="section-desc" style="margin-top:6px;">Choose which piece your pawn becomes at the top of the board:</p>
+      <div class="promo-choices">
+        <button type="button" class="btn primary promo-pick" data-promo="Q">♛ Queen</button>
+        <button type="button" class="btn promo-pick" data-promo="M">🚀 Rocket Pawn</button>
+        <button type="button" class="btn promo-pick" data-promo="B">♝ Bishop</button>
+        <button type="button" class="btn promo-pick" data-promo="N">♞ Knight</button>
+        <button type="button" class="btn promo-pick" data-promo="R">♜ Rook</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="anomalyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="anomalyTitle">
+    <div class="modal-card">
+      <h3 id="anomalyTitle">⚡ Anomaly Request</h3>
+      <p id="anomalyPromptText" class="section-desc" style="margin-top:8px;color:var(--text-main);">
+        Accept this anomaly request?
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:14px;">
+        <button id="anomalyAcceptBtn" type="button" class="btn primary">Accept</button>
+        <button id="anomalyDeclineBtn" type="button" class="btn">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="eight-ball ball-title" aria-hidden="true"></div>
+        <div>
+          <h1>Turbo Chess <span class="badge-v1">V1</span></h1>
+          <div class="brand-credit">the first chess app made by Gemini Pro</div>
+          <div class="brand-sub" id="headerPlayerSubtitle">Player: Challenger • Elo 0 • Black &amp; Green</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Main Navigation">
+        <button class="tab-btn active" data-tab="play" role="tab">Play</button>
+        <button class="tab-btn" data-tab="local" role="tab">Local Play</button>
+        <button class="tab-btn" data-tab="online" role="tab">Online Play</button>
+        <button class="tab-btn" data-tab="friends" role="tab">Friends</button>
+        <button class="tab-btn" data-tab="learn" role="tab">Learn Turbo Chess</button>
+        <button class="tab-btn" data-tab="puzzles" role="tab">Tactics &amp; Traps</button>
+        <button class="tab-btn" data-tab="stats" role="tab">Stats &amp; Badges</button>
+        <button class="tab-btn" data-tab="profile" role="tab">Profile</button>
+        <button class="tab-btn" data-tab="admin" role="tab">Admin</button>
+      </nav>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <button id="soundToggleBtn" class="btn" type="button" aria-pressed="true">🔊 Sound: On</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.86rem;">
+          <span>Theme:</span>
+          <select id="themeSelect" class="theme-select" aria-label="Theme">
+            <option value="black-green" selected>Black &amp; Green</option>
+            <option value="classic">Classic (Wood Background)</option>
+            <option value="calm-gray">Calm Gray (Easy on Eyes)</option>
+            <option value="eight-ball">8-ball</option>
+            <option value="midnight">Midnight Slate</option>
+            <option value="neon">Cyber Neon</option>
+            <option value="emerald">Tournament Emerald</option>
+            <option value="crimson-noir">Crimson Noir</option>
+            <option value="royal-gold">Royal Gold</option>
+            <option value="arctic-frost">Arctic Frost</option>
+            <option value="sunset-ember">Sunset Ember</option>
+            <option value="obsidian-violet">Obsidian Violet</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <!-- PLAY (AI BOTS) TAB -->
+    <section id="tab-play" class="tab-panel active" role="tabpanel">
+      <div id="playLauncher" class="panel-card launcher-card">
+        <span class="badge-v1">Turbo Chess V1 • Play vs. AI Bots</span>
+        <h2 style="margin-top:10px;font-size:1.45rem;">Select Your Chess Mode</h2>
+        <p class="section-desc" style="margin-top:6px;">
+          Pick a rule set below, then press <strong>Play Chess</strong> to choose your AI bot and start.
+        </p>
+
+        <div class="mode-grid" id="playModeGrid">
+          <button type="button" class="mode-option" data-mode="vanilla">
+            <div class="mode-name">Vanilla Chess</div>
+            <div class="mode-desc">Standard chess rules—no board shifting and no rocket pawns.</div>
+          </button>
+          <button type="button" class="mode-option" data-mode="shifting">
+            <div class="mode-name">Board Shifting Rules</div>
+            <div class="mode-desc">8×12 puzzle board shifting (±2 full squares) without rocket pawns.</div>
+          </button>
+          <button type="button" class="mode-option" data-mode="rocket">
+            <div class="mode-name">Rocket Pawn Mode</div>
+            <div class="mode-desc">Steerable Rocket Pawns &amp; anomaly requests without board shifting.</div>
+          </button>
+          <button type="button" class="mode-option selected" data-mode="chaos">
+            <div class="mode-name">Chaos Mode</div>
+            <div class="mode-desc">Every Turbo Chess V1 rule combined—±2 puzzle shifts, Rocket Pawns, Shift Surge, Overdrive &amp; Mirror Swap!</div>
+          </button>
+        </div>
+
+        <button id="startPlayChessBtn" type="button" class="btn primary" style="padding:11px 26px;font-size:1rem;">
+          Play Chess →
+        </button>
+      </div>
+
+      <div id="playArena" class="play-grid" style="display:none;">
+        <div id="playBoardCard" class="panel-card zoom-focus-card">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button id="exitPlayZoomBtn" class="btn primary exit-zoom-btn" type="button">🔍 Exit Zoom (Esc)</button>
+          </div>
+
+          <div id="playBoardStage" class="board-stage">
+            <div class="eight-ball board-eight-ball-backdrop" aria-hidden="true"></div>
+            <div id="chessboard" class="chessboard" aria-label="Chessboard"></div>
+          </div>
+
+          <div class="status-banner">
+            <span id="gameStatus">White to move vs. Pebble Pawn</span>
+            <span id="botTag" style="font-size:0.8rem;color:var(--accent);font-weight:700;">Level 1/11 • Easy • 600 Elo</span>
+          </div>
+
+          <div id="mainRocketHud" class="rocket-hud">
+            <div>
+              <strong>🚀 ROCKET PAWN ACTIVE</strong> • Fuel: <strong id="mainRkFuel">6</strong>/<strong id="mainRkMaxFuel">6</strong> • Pierce: <strong id="mainRkPierce">2</strong>
+            </div>
+            <button id="endMainRocketBtn" type="button" class="btn primary">End Rocket Turn</button>
+          </div>
+
+          <div id="mainShiftGrid" class="shift-grid">
+            <button id="shiftLeftUpBtn" class="btn" type="button">⬆ Left Up (-2)</button>
+            <button id="shiftRightUpBtn" class="btn" type="button">⬆ Right Up (-2)</button>
+            <button id="shiftLeftDownBtn" class="btn" type="button">⬇ Left Down (+2)</button>
+            <button id="shiftRightDownBtn" class="btn" type="button">⬇ Right Down (+2)</button>
+          </div>
+
+          <div class="board-controls">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button id="anomalyBtn" class="btn primary anomaly-big-btn" type="button">⚡ Anomaly</button>
+              <button id="zoomPlayBtn" class="btn" type="button">🔍 Zoom Board (Z)</button>
+              <button id="changePlayModeBtn" class="btn board-secondary-controls" type="button">← Modes</button>
+              <button id="newGameBtn" class="btn board-secondary-controls" type="button">New Game</button>
+              <button id="undoBtn" class="btn board-secondary-controls" type="button">Undo</button>
+              <button id="flipBtn" class="btn board-secondary-controls" type="button">Flip</button>
+            </div>
+            <button id="hintBtn" class="btn board-secondary-controls" type="button">Teacher Hint</button>
+          </div>
+          <div id="anomalyStatusBanner" style="margin-top:8px;font-size:0.84rem;font-weight:700;color:var(--accent);"></div>
+          <div id="hintOutput" class="board-secondary-controls" style="margin-top:6px;font-size:0.84rem;color:var(--text-muted);"></div>
+          <div id="eloResultBanner" style="margin-top:6px;font-size:0.86rem;font-weight:700;color:var(--accent);"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-title">
+            <span>Choose Your AI Bot (11 Bots + Custom Bots)</span>
+            <span id="activePlayModeBadge" class="badge-v1">Chaos Mode</span>
+          </div>
+          <p class="section-desc">
+            Anomaly requests have a higher chance of being accepted by easier bots and a lower chance by harder bots.
+          </p>
+          <div id="botList" class="bot-list"></div>
+
+          <div class="custom-bot-box">
+            <div class="section-title" style="margin-bottom:4px;">
+              <span>Create Custom Bot</span>
+              <span style="font-size:0.76rem;color:var(--text-muted);">Saved in browser</span>
+            </div>
+            <div class="custom-bot-form">
+              <div class="custom-field">
+                <label for="customBotName">Bot Name</label>
+                <input id="customBotName" type="text" class="input-field" placeholder="e.g. Turbo Fox" />
+              </div>
+              <div class="custom-field">
+                <label for="customBotPreset">Play Style</label>
+                <select id="customBotPreset" class="theme-select">
+                  <option value="balanced">Balanced Tactician</option>
+                  <option value="aggressive">Aggressive Rusher</option>
+                  <option value="defensive">Fortress &amp; Trap Guard</option>
+                  <option value="shifter">Board Shifter &amp; Sniper</option>
+                  <option value="chaotic">Wild Chaos Bot</option>
+                </select>
+              </div>
+              <div class="custom-field">
+                <label for="customBotElo">Elo Rating</label>
+                <select id="customBotElo" class="theme-select">
+                  <option value="700">700 (Easy)</option>
+                  <option value="1100" selected>1100 (Medium)</option>
+                  <option value="1550">1550 (Hard)</option>
+                  <option value="1950">1950 (Extreme)</option>
+                </select>
+              </div>
+              <div class="custom-field">
+                <label for="customBotShift">Shift Habit</label>
+                <select id="customBotShift" class="theme-select">
+                  <option value="0.15">Low Shifts (15%)</option>
+                  <option value="0.4" selected>Medium Shifts (40%)</option>
+                  <option value="0.75">Heavy Shifter (75%)</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+              <button id="createCustomBotBtn" type="button" class="btn primary">+ Add &amp; Play Custom Bot</button>
+              <button id="clearCustomBotsBtn" type="button" class="btn">Clear Custom Bots</button>
+              <span id="customBotMsg" style="font-size:0.82rem;color:var(--accent);"></span>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <span>Move History</span>
+            <span id="moveCount" style="font-size:0.8rem;color:var(--text-muted);">0 moves</span>
+          </div>
+          <div id="moveLog" class="move-log">Game started.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCAL PLAY TAB -->
+    <section id="tab-local" class="tab-panel" role="tabpanel">
+      <div id="localLauncher" class="panel-card launcher-card">
+        <span class="badge-v1">Pass &amp; Play • Same Device</span>
+        <h2 style="margin-top:10px;font-size:1.45rem;">Select Local Chess Mode</h2>
+        <p class="section-desc" style="margin-top:6px;">
+          Choose your mode and press <strong>Play Chess</strong> for 2-player local play.
+        </p>
+
+        <div class="mode-grid" id="localModeGrid">
+          <button type="button" class="mode-option" data-mode="vanilla">
+            <div class="mode-name">Vanilla Chess</div>
+            <div class="mode-desc">Standard chess rules—no board shifting and no rocket pawns.</div>
+          </button>
+          <button type="button" class="mode-option" data-mode="shifting">
+            <div class="mode-name">Board Shifting Rules</div>
+            <div class="mode-desc">8×12 puzzle board shifting (±2 full squares) without rocket pawns.</div>
+          </button>
+          <button type="button" class="mode-option" data-mode="rocket">
+            <div class="mode-name">Rocket Pawn Mode</div>
+            <div class="mode-desc">Steerable Rocket Pawns &amp; anomaly requests without board shifting.</div>
+          </button>
+          <button type="button" class="mode-option selected" data-mode="chaos">
+            <div class="mode-name">Chaos Mode</div>
+            <div class="mode-desc">Every Turbo Chess V1 rule combined—±2 puzzle shifts, Rocket Pawns, Shift Surge, Overdrive &amp; Mirror Swap!</div>
+          </button>
+        </div>
+
+        <button id="startLocalChessBtn" type="button" class="btn primary" style="padding:11px 26px;font-size:1rem;">
+          Play Chess →
+        </button>
+      </div>
+
+      <div id="localArena" class="play-grid" style="display:none;">
+        <div id="localBoardCard" class="panel-card zoom-focus-card">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button id="exitLocalZoomBtn" class="btn primary exit-zoom-btn" type="button">🔍 Exit Zoom (Esc)</button>
+          </div>
+
+          <div id="localBoardStage" class="board-stage">
+            <div class="eight-ball board-eight-ball-backdrop" aria-hidden="true"></div>
+            <div id="localChessboard" class="chessboard" aria-label="Local Chessboard"></div>
+            <div id="localTurnOverlay" class="turn-banner-overlay" aria-live="polite">
+              <div id="localTurnBannerText" class="turn-banner-pill">blacks turn</div>
+            </div>
+          </div>
+
+          <div class="status-banner">
+            <span id="localGameStatus">White to move (Player 1)</span>
+            <span id="localSideBadge" style="font-size:0.8rem;color:var(--accent);font-weight:700;">Pass &amp; Play</span>
+          </div>
+
+          <div id="localRocketHud" class="rocket-hud">
+            <div>
+              <strong>🚀 ROCKET PAWN ACTIVE</strong> • Fuel: <strong id="localRkFuel">6</strong>/<strong id="localRkMaxFuel">6</strong> • Pierce: <strong id="localRkPierce">2</strong>
+            </div>
+            <button id="endLocalRocketBtn" type="button" class="btn primary">End Rocket Turn</button>
+          </div>
+
+          <div id="localShiftGrid" class="shift-grid">
+            <button id="localShiftLeftUpBtn" class="btn" type="button">⬆ Left Up (-2)</button>
+            <button id="localShiftRightUpBtn" class="btn" type="button">⬆ Right Up (-2)</button>
+            <button id="localShiftLeftDownBtn" class="btn" type="button">⬇ Left Down (+2)</button>
+            <button id="localShiftRightDownBtn" class="btn" type="button">⬇ Right Down (+2)</button>
+          </div>
+
+          <div class="board-controls">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button id="localAnomalyBtn" class="btn primary anomaly-big-btn" type="button">⚡ Anomaly</button>
+              <button id="zoomLocalBtn" class="btn" type="button">🔍 Zoom Board (Z)</button>
+              <button id="changeLocalModeBtn" class="btn board-secondary-controls" type="button">← Modes</button>
+              <button id="localNewGameBtn" class="btn board-secondary-controls" type="button">New Local Game</button>
+              <button id="localUndoBtn" class="btn board-secondary-controls" type="button">Undo</button>
+              <button id="localFlipBtn" class="btn board-secondary-controls" type="button">Manual Flip</button>
+            </div>
+          </div>
+          <div id="localAnomalyStatusBanner" style="margin-top:8px;font-size:0.84rem;font-weight:700;color:var(--accent);"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-title">
+            <span>Local 2-Player Pass &amp; Play</span>
+            <span id="activeLocalModeBadge" class="badge-v1">Chaos Mode</span>
+          </div>
+          <p class="section-desc">
+            Clicking <strong>⚡ Anomaly</strong> sends a request to the other player—if they accept, the anomaly triggers!
+          </p>
+
+          <div class="section-title" style="margin-top:12px;">
+            <span>Move History</span>
+            <span id="localMoveCount" style="font-size:0.8rem;color:var(--text-muted);">0 moves</span>
+          </div>
+          <div id="localMoveLog" class="move-log">Local game started. White moves first.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONLINE PLAY TAB -->
+    <section id="tab-online" class="tab-panel" role="tabpanel">
+      <div class="panel-card beta-soon-card">
+        <span class="badge-v1">Turbo Chess V1 • Online Play</span>
+        <h2 style="margin-top:12px;font-size:1.5rem;">Online Play</h2>
+        <div class="beta-soon-msg">
+          This is in beta testing and will be added for more fun soon!
+        </div>
+      </div>
+    </section>
+
+    <!-- FRIENDS TAB -->
+    <section id="tab-friends" class="tab-panel" role="tabpanel">
+      <div class="panel-card beta-soon-card">
+        <span class="badge-v1">Turbo Chess V1 • Friends</span>
+        <h2 style="margin-top:12px;font-size:1.5rem;">Friends</h2>
+        <div class="beta-soon-msg">
+          This is in beta testing and will be added for more fun soon!
+        </div>
+      </div>
+    </section>
+
+    <!-- LEARN TAB -->
+    <section id="tab-learn" class="tab-panel" role="tabpanel">
+      <div class="learn-layout">
+        <div class="panel-card">
+          <button id="teacherBotBtn" class="teacher-bot-btn" type="button" aria-label="Click Teacher Bot to teach">
+            <div class="teacher-avatar" id="teacherAvatar">🎓</div>
+            <div style="font-weight:800;font-size:1.05rem;">Professor Cue (Teacher Bot)</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);">
+              Click me to start or advance teaching!
+            </div>
+          </button>
+          <div class="lesson-list" id="lessonList"></div>
+        </div>
+
+        <div class="panel-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+            <span id="lessonProgressBadge" class="badge-v1">Lesson 1 of 5</span>
+            <button id="nextLessonBtn" class="btn primary" type="button">Next Lesson →</button>
+          </div>
+          <h2 id="lessonTitle" style="margin-bottom:8px;"></h2>
+          <div id="lessonContent" style="line-height:1.6;font-size:0.95rem;"></div>
+
+          <div class="quiz-box">
+            <div style="font-weight:700;font-size:0.92rem;">Quick Check</div>
+            <div id="quizQuestion" style="margin-top:6px;font-size:0.9rem;"></div>
+            <div id="quizOptions" class="quiz-options"></div>
+            <div id="quizFeedback" style="margin-top:10px;font-weight:600;font-size:0.9rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUZZLES TAB -->
+    <section id="tab-puzzles" class="tab-panel" role="tabpanel">
+      <div class="puzzle-grid">
+        <div class="panel-card">
+          <div class="board-stage">
+            <div class="eight-ball board-eight-ball-backdrop" aria-hidden="true"></div>
+            <div id="puzzleBoard" class="chessboard" aria-label="Puzzle Board"></div>
+          </div>
+          <div class="shift-grid" id="puzzleShiftGrid">
+            <button id="puzShiftLeftUpBtn" class="btn" type="button">⬆ Left Up (-2)</button>
+            <button id="puzShiftRightUpBtn" class="btn" type="button">⬆ Right Up (-2)</button>
+            <button id="puzShiftLeftDownBtn" class="btn" type="button">⬇ Left Down (+2)</button>
+            <button id="puzShiftRightDownBtn" class="btn" type="button">⬇ Right Down (+2)</button>
+          </div>
+          <div class="board-controls">
+            <button id="prevPuzzleBtn" class="btn" type="button">← Prev</button>
+            <button id="resetPuzzleBtn" class="btn" type="button">Reset</button>
+            <button id="nextPuzzleBtn" class="btn primary" type="button">Next Puzzle →</button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <span id="puzzleBadge" class="badge-v1">Puzzle 1 of 5</span>
+          <h2 id="puzzleTitle" style="margin-top:8px;font-size:1.2rem;"></h2>
+          <p id="puzzlePrompt" class="section-desc" style="margin-top:8px;font-size:0.92rem;color:var(--text-main);"></p>
+          <div id="puzzleFeedback" style="margin-top:10px;font-weight:700;font-size:0.9rem;"></div>
+          <div style="margin-top:16px;">
+            <button id="puzzleTipBtn" class="btn" type="button">Ask Teacher Bot for a Clue</button>
+            <div id="puzzleClue" style="margin-top:8px;font-size:0.85rem;color:var(--text-muted);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS TAB -->
+    <section id="tab-stats" class="tab-panel" role="tabpanel">
+      <div class="panel-card">
+        <div class="section-title">
+          <span>Player Stats, Streak &amp; Boss Gauntlet</span>
+          <button id="resetStatsBtn" class="btn" type="button">Reset Stats</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-num" id="statElo">0</div>
+            <div class="stat-label">Player Elo</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statStreak">0</div>
+            <div class="stat-label">Win Streak (Best: <span id="statBestStreak">0</span>)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statBossTier">1/11</div>
+            <div class="stat-label">Boss Gauntlet Tier</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statGames">0</div>
+            <div class="stat-label">Games Started</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statMoves">0</div>
+            <div class="stat-label">Moves Played</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statLessons">0/5</div>
+            <div class="stat-label">Lessons Done</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="statPuzzles">0/5</div>
+            <div class="stat-label">Tactics Solved</div>
+          </div>
+        </div>
+        <div id="bossGauntletBanner" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:0.88rem;"></div>
+        <div class="achieve-list" id="achieveList"></div>
+      </div>
+    </section>
+
+    <!-- PROFILE TAB -->
+    <section id="tab-profile" class="tab-panel" role="tabpanel">
+      <div class="profile-layout">
+        <div class="panel-card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+            <div class="teacher-avatar" id="profileAvatarPreview">🎱</div>
+            <div>
+              <div id="profileDisplayName" style="font-weight:800;font-size:1.1rem;">Challenger</div>
+              <div id="profileEloBadge" style="font-size:0.84rem;font-weight:700;color:var(--accent);">Elo: 0</div>
+              <div id="profileTaglinePreview" style="font-size:0.82rem;color:var(--text-muted);">Pocket Sniper</div>
+            </div>
+          </div>
+
+          <div class="custom-field" style="margin-bottom:10px;">
+            <label for="playerNameInput">Player Name</label>
+            <input id="playerNameInput" type="text" class="input-field" placeholder="Enter your name..." />
+          </div>
+
+          <div class="custom-field" style="margin-bottom:10px;">
+            <label for="playerAvatarSelect">Avatar Icon</label>
+            <select id="playerAvatarSelect" class="theme-select">
+              <option value="🎱">🎱 8-Ball</option>
+              <option value="♚">♚ King</option>
+              <option value="♛">♛ Queen</option>
+              <option value="♞">♞ Knight</option>
+              <option value="⚡">⚡ Turbo</option>
+            </select>
+          </div>
+
+          <div class="custom-field" style="margin-bottom:14px;">
+            <label for="playerTaglineInput">Tagline</label>
+            <input id="playerTaglineInput" type="text" class="input-field" placeholder="Your chess motto..." />
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="saveProfileBtn" class="btn primary" type="button">Save Profile</button>
+            <button id="openCustomBtn" class="btn" type="button">Customizations</button>
+          </div>
+          <div id="profileSavedMsg" style="margin-top:8px;font-size:0.85rem;color:#86efac;"></div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Player Card</h2>
+          <p class="section-desc" style="margin-top:6px;">
+            Your saved profile name, Elo rating (starting at 0), win streak, avatar, and visual customizations apply across Turbo Chess V1.
+          </p>
+          <div style="padding:12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);font-size:0.9rem;">
+            <div><strong>Active Name:</strong> <span id="cardNameVal">Challenger</span></div>
+            <div style="margin-top:4px;"><strong>Elo Rating:</strong> <span id="cardEloVal">0</span></div>
+            <div style="margin-top:4px;"><strong>Preferred Bot:</strong> <span id="cardBotVal">Pebble Pawn</span></div>
+            <div style="margin-top:4px;"><strong>Piece Fill &amp; Style:</strong> <span id="cardStyleVal">Filled (White vs. Black) • Carbon • Sculpted</span></div>
+          </div>
+
+          <div id="customDrawer" class="custom-drawer">
+            <h3>Customizations</h3>
+            <div class="custom-grid">
+              <div class="custom-field">
+                <label for="pieceFillSelect">Piece Fill Mode</label>
+                <select id="pieceFillSelect" class="theme-select">
+                  <option value="filled" selected>Filled (White vs. Black)</option>
+                  <option value="outline">Outline (Thin / Unfilled)</option>
+                </select>
+              </div>
+
+              <div class="custom-field">
+                <label for="pieceStyleSelect">Piece Style</label>
+                <select id="pieceStyleSelect" class="theme-select">
+                  <option value="sculpted" selected>Sculpted (Crisp &amp; Shaded)</option>
+                  <option value="glow">Neon Glow</option>
+                  <option value="arcade">Arcade Medallions</option>
+                </select>
+              </div>
+
+              <div class="custom-field">
+                <label for="textureSelect">Surface Texture</label>
+                <select id="textureSelect" class="theme-select">
+                  <option value="carbon" selected>Carbon Weave</option>
+                  <option value="woodgrain">Woodgrain</option>
+                  <option value="matte">Micro Matte</option>
+                  <option value="none">Smooth Clean</option>
+                </select>
+              </div>
+
+              <div class="custom-field">
+                <label for="pieceScaleSelect">Piece Size</label>
+                <select id="pieceScaleSelect" class="theme-select">
+                  <option value="0.92">Compact</option>
+                  <option value="1" selected>Standard</option>
+                  <option value="1.1">Bold</option>
+                </select>
+              </div>
+
+              <div class="custom-field">
+                <label for="boardRadiusSelect">Board Corners</label>
+                <select id="boardRadiusSelect" class="theme-select">
+                  <option value="4px">Sharp</option>
+                  <option value="14px" selected>Rounded</option>
+                  <option value="24px">Soft Pill</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:12px;">
+              <button id="saveCustomBtn" class="btn primary" type="button">Apply &amp; Save Customizations</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="tab-panel" role="tabpanel">
+      <div class="panel-card admin-box">
+        <h2>Admin Console</h2>
+        <p class="section-desc" style="margin-top:6px;">
+          Enter your admin code to unlock Turbo Chess V1 diagnostics and board controls.
+        </p>
+        <div class="admin-row">
+          <input id="adminCodeInput" type="password" class="input-field" placeholder="Enter admin code..." />
+          <button id="unlockAdminBtn" class="btn primary" type="button">Unlock</button>
+        </div>
+        <div id="adminMsg" style="font-size:0.86rem;color:var(--text-muted);"></div>
+
+        <div id="adminTools" class="admin-tools">
+          <h3 style="font-size:1rem;margin-bottom:8px;">Turbo Chess V1 Sandbox Controls</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="adminSpawnWBtn" class="btn" type="button">🚀 Spawn White Rocket Pawn</button>
+            <button id="adminSpawnBBtn" class="btn" type="button">🚀 Spawn Black Rocket Pawn</button>
+            <button id="adminForceWhiteBtn" class="btn" type="button">Set Turn: White</button>
+            <button id="adminClearLogBtn" class="btn" type="button">Clear Move Log</button>
+            <button id="adminUnlockAllLessonsBtn" class="btn" type="button">Complete All Lessons</button>
+            <button id="adminEightBallBtn" class="btn" type="button">Switch to 8-Ball Theme</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+<script>
+(() => {
+  const ADMIN_CODE = "TURBO11-MASTER-100";
+  const STORAGE_KEY = "turbo_chess_v1_save";
+
+  /* ---------------- WEB AUDIO SOUND ENGINE ---------------- */
+  const SoundFX = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function tone(freq, type, duration, gainVal, delay = 0, endFreq = null) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    return {
+      setEnabled(v) { enabled = !!v; if (enabled) ensureCtx(); },
+      isEnabled() { return enabled; },
+      move() { tone(330, "triangle", 0.09, 0.09, 0, 220); },
+      capture() {
+        tone(170, "sawtooth", 0.14, 0.12, 0, 68);
+        tone(440, "square", 0.07, 0.05, 0.02, 260);
+      },
+      rocket() {
+        tone(220, "sawtooth", 0.22, 0.11, 0, 780);
+        tone(520, "triangle", 0.16, 0.06, 0.05, 920);
+      },
+      shift() {
+        tone(260, "sine", 0.12, 0.08, 0, 410);
+        tone(390, "sine", 0.11, 0.07, 0.06, 540);
+      },
+      anomaly() {
+        tone(392, "triangle", 0.11, 0.08, 0);
+        tone(523.25, "triangle", 0.11, 0.08, 0.08);
+        tone(659.25, "triangle", 0.16, 0.09, 0.16);
+      },
+      check() {
+        tone(660, "sawtooth", 0.12, 0.09, 0);
+        tone(880, "sawtooth", 0.16, 0.09, 0.11);
+      },
+      win() {
+        tone(523.25, "triangle", 0.13, 0.1, 0);
+        tone(659.25, "triangle", 0.13, 0.1, 0.11);
+        tone(783.99, "triangle", 0.13, 0.1, 0.22);
+        tone(1046.5, "triangle", 0.26, 0.11, 0.33);
+      },
+      loss() {
+        tone(392, "sine", 0.16, 0.09, 0, 311.13);
+        tone(293.66, "sine", 0.24, 0.09, 0.15, 220);
+      }
+    };
+  })();
+
+  const MODE_META = {
+    vanilla: { label: "Vanilla Chess", shifting: false, rocket: false },
+    shifting: { label: "Board Shifting Rules", shifting: true, rocket: false },
+    rocket: { label: "Rocket Pawn Mode", shifting: false, rocket: true },
+    chaos: { label: "Chaos Mode", shifting: true, rocket: true }
+  };
+
+  const FILLED_GLYPH = { K: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟", M: "♟" };
+  const PIECE_VALUE = { P: 100, M: 240, N: 320, B: 330, R: 500, Q: 900, K: 20000 };
+  const PIECE_LABEL = { P: "Pawn", M: "Rocket Pawn", N: "Knight", B: "Bishop", R: "Rook", Q: "Queen", K: "King" };
+
+  const PRESET_WEIGHTS = {
+    balanced: { material: 1.0, randomNoise: 14, bishopSnipe: 0.9, trapAvoid: 1.0, aggression: 0.85, center: 0.75, acceptRate: 0.45 },
+    aggressive: { material: 1.05, randomNoise: 18, bishopSnipe: 1.1, trapAvoid: 0.55, aggression: 1.75, center: 0.7, acceptRate: 0.65 },
+    defensive: { material: 1.2, randomNoise: 8, bishopSnipe: 0.75, trapAvoid: 1.9, aggression: 0.45, center: 0.95, acceptRate: 0.25 },
+    shifter: { material: 1.0, randomNoise: 12, bishopSnipe: 2.2, trapAvoid: 1.1, aggression: 0.9, center: 0.6, acceptRate: 0.5 },
+    chaotic: { material: 0.75, randomNoise: 55, bishopSnipe: 1.5, trapAvoid: 0.4, aggression: 1.6, center: 0.5, acceptRate: 0.8 }
+  };
+
+  const DEFAULT_BOTS = [
+    {
+      id: "pebble", name: "Pebble Pawn", level: "Level 1/11", tier: "Easy", tierClass: "diff-easy", elo: 600, acceptRate: 0.92, shiftChance: 0.25,
+      style: "Casual & Easygoing", bio: "Makes light, playful moves and accepts almost any anomaly request.",
+      weights: { material: 0.25, randomNoise: 140, bishopSnipe: 0.1, trapAvoid: 0.1, aggression: 0.2, center: 0.1 }
+    },
+    {
+      id: "tunnel-knight", name: "Tunnel Vision Knight", level: "Level 2/11", tier: "Easy", tierClass: "diff-easy", elo: 800, acceptRate: 0.82, shiftChance: 0.35,
+      style: "Knight Hopper • Puzzle Shifter", bio: "Loves jumping with knights and usually says yes to anomaly requests.",
+      weights: { material: 0.55, randomNoise: 75, bishopSnipe: 0.2, trapAvoid: 0.2, aggression: 0.4, center: 0.3, knightBonus: 26 }
+    },
+    {
+      id: "diagonal-sniper", name: "Diagonal Sniper", level: "Level 3/11", tier: "Medium", tierClass: "diff-medium", elo: 1050, acceptRate: 0.62, shiftChance: 0.45,
+      style: "Bishop Snipes • Lines Up Diagonals", bio: "Shifts the puzzle board to open fresh diagonal snipes for its bishops.",
+      weights: { material: 0.8, randomNoise: 32, bishopSnipe: 2.3, trapAvoid: 0.15, aggression: 0.75, center: 0.35 }
+    },
+    {
+      id: "shift-wizard", name: "Shift Wizard", level: "Level 4/11", tier: "Medium", tierClass: "diff-medium", elo: 1180, acceptRate: 0.56, shiftChance: 0.68,
+      style: "Heavy ±2 Puzzle Shifter", bio: "Frequently shifts left and right halves to warp lanes and dodge pressure.",
+      weights: { material: 0.9, randomNoise: 24, bishopSnipe: 1.5, trapAvoid: 0.8, aggression: 0.95, center: 0.6 }
+    },
+    {
+      id: "battering-ram", name: "Battering Ram", level: "Level 5/11", tier: "Medium", tierClass: "diff-medium", elo: 1250, acceptRate: 0.5, shiftChance: 0.38,
+      style: "Aggressive Push & Attack", bio: "Pushes pawns, launches Rocket Pawns, and shifts aggressively.",
+      weights: { material: 0.95, randomNoise: 22, bishopSnipe: 0.6, trapAvoid: 0.65, aggression: 1.55, center: 0.5, pawnPush: 24 }
+    },
+    {
+      id: "rocket-ace", name: "Rocket Ace", level: "Level 6/11", tier: "Hard", tierClass: "diff-hard", elo: 1380, acceptRate: 0.38, shiftChance: 0.36,
+      style: "Rocket Pawn Specialist", bio: "Loves launching Rocket Pawns into enemy lines, though picky on requests.",
+      weights: { material: 1.05, randomNoise: 16, bishopSnipe: 0.9, trapAvoid: 0.9, aggression: 1.65, center: 0.7 }
+    },
+    {
+      id: "fortress-keeper", name: "Fortress Keeper", level: "Level 7/11", tier: "Hard", tierClass: "diff-hard", elo: 1450, acceptRate: 0.28, shiftChance: 0.3,
+      style: "Solid & Trap-Wary", bio: "Uses board shifts defensively and declines most anomaly requests.",
+      weights: { material: 1.1, randomNoise: 10, bishopSnipe: 0.8, trapAvoid: 1.85, aggression: 0.45, center: 0.85 }
+    },
+    {
+      id: "tactical-viper", name: "Tactical Viper", level: "Level 8/11", tier: "Hard", tierClass: "diff-hard", elo: 1700, acceptRate: 0.18, shiftChance: 0.34,
+      style: "Sharp Captures & Counter-Punishes", bio: "Spots shifted-board tactics quickly and rarely accepts anomaly requests.",
+      weights: { material: 1.25, randomNoise: 4, bishopSnipe: 1.25, trapAvoid: 1.5, aggression: 1.15, center: 1.0 }
+    },
+    {
+      id: "eight-ball-grandmaster", name: "8-Ball Grandmaster", level: "Level 9/11", tier: "Extreme", tierClass: "diff-extreme", elo: 2000, acceptRate: 0.1, shiftChance: 0.32,
+      style: "Precision & Pocket Control", bio: "Evaluates ±2 puzzle shifts and Rocket Pawn paths with precision.",
+      weights: { material: 1.45, randomNoise: 0, bishopSnipe: 1.4, trapAvoid: 2.0, aggression: 1.2, center: 1.35, lookahead: true }
+    },
+    {
+      id: "chaos-tyrant", name: "Chaos Tyrant", level: "Level 10/11", tier: "Extreme", tierClass: "diff-extreme", elo: 2150, acceptRate: 0.08, shiftChance: 0.58,
+      style: "Relentless Shift Boss", bio: "Combines heavy pressure, sharp captures, and frequent board shifts.",
+      weights: { material: 1.5, randomNoise: 6, bishopSnipe: 1.7, trapAvoid: 1.6, aggression: 1.85, center: 1.3 }
+    },
+    {
+      id: "overlord", name: "OverLord", level: "Level 11/11", tier: "Impossible", tierClass: "diff-extreme", elo: 2600, acceptRate: 0.03, shiftChance: 0.45,
+      style: "Supreme Tactician • 2-Ply Lookahead", bio: "Near-impossible boss bot that almost never accepts anomaly requests.",
+      weights: { material: 1.85, randomNoise: 0, bishopSnipe: 1.9, trapAvoid: 2.6, aggression: 2.1, center: 1.6, lookahead: true, overlord: true }
+    }
+  ];
+
+  function getBotAcceptProbability(bot) {
+    if (typeof bot.acceptRate === "number") return bot.acceptRate;
+    const elo = Number(bot.elo) || 1000;
+    const norm = Math.max(0, Math.min(1, (elo - 600) / 2000));
+    return Number((0.9 - norm * 0.85).toFixed(2));
+  }
+
+  let customBots = [];
+  function getAllBots() {
+    return [...DEFAULT_BOTS, ...customBots];
+  }
+
+  const LESSONS = [
+    {
+      title: "1. Rocket Pawn 6-Fuel & 2-Pierce Steering",
+      body: `<p>A Rocket Pawn starts a launch with <strong>6 Fuel</strong> (or <strong>8 Fuel</strong> during Fuel Overdrive!) and <strong>2 Pierce</strong>. Steer it 1 square at a time using <code>a–h</code> and <code>1–8</code> coordinates. Hitting a pawn resets Fuel and Pierce.</p>`,
+      question: "What happens when a Rocket Pawn hits a pawn during its launch?",
+      options: ["Its Fuel and Pierce reset", "It immediately captures the King", "It can never move again"],
+      correct: 0, explain: "Hitting a pawn resets Fuel and Pierce so you can keep steering!"
+    },
+    {
+      title: "2. Anomaly Requests & Effects",
+      body: `<p>Clicking <strong>⚡ Anomaly</strong> sends an anomaly request—easier bots accept more often than harder bots, and in Local Play the other player chooses whether to accept. Accepted anomalies can roll <strong>Rocket Spawn</strong>, <strong>Shift Surge</strong>, <strong>Fuel Overdrive</strong>, or <strong>Mirror Swap</strong>.</p>`,
+      question: "Who decides whether an anomaly happens in Local Play?",
+      options: ["The other player responds to the request", "It happens automatically with no choice", "Only the Admin tab can trigger it"],
+      correct: 0, explain: "In Local Play, clicking Anomaly sends a request to the other player to accept or decline."
+    },
+    {
+      title: "3. No King Capture in Turbo Chess",
+      body: `<p>Rocket Pawns cannot capture Kings. If your Rocket Pawn puts the enemy King in check, its launch ends immediately and the checked side must respond.</p>`,
+      question: "What happens if a Rocket Pawn puts the enemy King in check?",
+      options: ["Its launch stops and the checked side acts next", "The King is captured", "It gets infinite fuel"],
+      correct: 0, explain: "Checking the King ends the Rocket Pawn's turn immediately."
+    },
+    {
+      title: "4. 8×12 Puzzle Shifting (±2 Full Squares)",
+      body: `<p>Left and right halves shift by <strong>±2 full squares</strong> on the 8×12 puzzle board (<code>-2, 0, +2</code>). Shift Surge can even give you a free extra shift!</p>`,
+      question: "How far does each puzzle shift button move a half-board?",
+      options: ["2 full squares (-2, 0, +2)", "Half a pixel", "8 squares"],
+      correct: 0, explain: "Each shift moves the left or right 4-column puzzle block by 2 full squares."
+    },
+    {
+      title: "5. Boss Gauntlet & Win Streaks",
+      body: `<p>In the <strong>Play</strong> tab, beat bots from Level 1 up to <strong>OverLord</strong> to climb the Boss Gauntlet and build your Win Streak in <strong>Stats &amp; Badges</strong>.</p>`,
+      question: "Where can you track your Win Streak and Boss Gauntlet tier?",
+      options: ["In the Stats & Badges tab", "Only in the browser console", "Nowhere"],
+      correct: 0, explain: "Stats & Badges tracks your Elo, Win Streak, and Boss Gauntlet tier."
+    }
+  ];
+
+  const PUZZLES = [
+    {
+      title: "Diagonal Sniper Snipe",
+      prompt: "White to move: Snipe Black's rook on h6 with your bishop on c1.",
+      clue: "Select the bishop on c1 and move to h6.",
+      offL: 0, offR: 0,
+      setup: [
+        [null,null,null,null,"bK",null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,"bR"],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,"wB",null,"wK",null,null,null]
+      ],
+      solution: { fr: 7, fc: 2, tr: 2, tc: 7 },
+      successMsg: "Nice snipe! Your bishop captured the rook on h6."
+    },
+    {
+      title: "Shift Surge Lineup (Rook)",
+      prompt: "Shift the Right half ⬇ Down (+2) first to line up your rook on e5 with Black's rook on e3, then capture!",
+      clue: "Click '⬇ Right Down (+2)' once, then move your rook from e5 to e3.",
+      offL: 0, offR: -2,
+      setup: [
+        [null,null,null,null,"bK",null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,"wR",null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,"bR",null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,"wK",null,null,null]
+      ],
+      solution: { fr: 3, fc: 4, tr: 5, tc: 4 },
+      successMsg: "Clean shift-and-snipe! Shifting Right Down aligned the e-file."
+    },
+    {
+      title: "Shift Surge Diagonal (Bishop)",
+      prompt: "Shift the Left half ⬆ Up (-2) to open a diagonal from a4 to d7, then capture Black's queen on d7!",
+      clue: "Click '⬆ Left Up (-2)' once, then move your bishop from a4 to d7.",
+      offL: 2, offR: 0,
+      setup: [
+        [null,null,null,null,"bK",null,null,null],
+        [null,null,null,"bQ",null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        ["wB",null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,"wK",null,null,null]
+      ],
+      solution: { fr: 4, fc: 0, tr: 1, tc: 3 },
+      successMsg: "Masterful board shift! You lined up the diagonal and took the queen."
+    },
+    {
+      title: "Rocket Pawn Strike",
+      prompt: "White to move: Step your Rocket Pawn on a2 onto Black's pawn on a1!",
+      clue: "Select the Rocket Pawn on a2 and step down to a1.",
+      offL: 0, offR: 0,
+      setup: [
+        [null,null,null,null,"bK",null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        ["wM",null,null,null,null,null,null,null],
+        ["bP",null,null,null,"wK",null,null,null]
+      ],
+      solution: { fr: 6, fc: 0, tr: 7, tc: 0 },
+      successMsg: "Turbo hit! Captured the enemy pawn on a1 and reset Fuel & Pierce!"
+    },
+    {
+      title: "Free Queen Capture",
+      prompt: "White to move: Capture Black's queen on d5 with your rook on d1.",
+      clue: "Move the rook from d1 to d5.",
+      offL: 0, offR: 0,
+      setup: [
+        [null,null,null,null,"bK",null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,"bQ",null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,null,null,null,null,null],
+        [null,null,null,"wR","wK",null,null,null]
+      ],
+      solution: { fr: 7, fc: 3, tr: 3, tc: 3 },
+      successMsg: "Clean capture! Your rook takes the queen on d5."
+    }
+  ];
+
+  let profile = {
+    name: "Challenger", elo: 0, avatar: "🎱", tagline: "Pocket Sniper",
+    theme: "black-green", pieceFill: "filled", pieceStyle: "sculpted",
+    texture: "carbon", pieceScale: "1", boardRadius: "14px", botId: "pebble",
+    soundOn: true
+  };
+
+  let playSelectedMode = "chaos";
+  let playActiveMode = "chaos";
+  let localSelectedMode = "chaos";
+  let localActiveMode = "chaos";
+
+  let board = [];
+  let offL = 0;
+  let offR = 0;
+  let turn = "w";
+  let selectedSq = null;
+  let legalMovesForSelected = [];
+  let lastMove = null;
+  let hintSquares = null;
+  let rk = null;
+  let rkBaseFuel = 6;
+  let freeShiftsMain = 0;
+  let history = [];
+  let moveNotationList = [];
+  let flipped = false;
+  let selectedBot = DEFAULT_BOTS[0];
+  let gameEloSettled = false;
+
+  let localBoard = [];
+  let localOffL = 0;
+  let localOffR = 0;
+  let localTurn = "w";
+  let localSelected = null;
+  let localLegal = [];
+  let localLastMove = null;
+  let localRk = null;
+  let localRkBaseFuel = 6;
+  let freeShiftsLocal = 0;
+  let localHistory = [];
+  let localNotationList = [];
+  let localFlipped = false;
+  let localTransitioning = false;
+  let localBannerTimer = null;
+
+  let pendingPromotion = null;
+  let pendingAnomaly = null;
+  let currentLessonIndex = 0;
+  let completedLessons = new Set();
+  let puzzleIndex = 0;
+  let puzzleBoard = [];
+  let puzzleOffL = 0;
+  let puzzleOffR = 0;
+  let puzzleSelected = null;
+  let puzzleLegal = [];
+  let solvedPuzzles = new Set();
+  let stats = { gamesStarted: 0, movesPlayed: 0, winStreak: 0, bestStreak: 0, gauntletIndex: 0 };
+  let adminUnlocked = false;
+
+  function triggerShake(stageId) {
+    const el = document.getElementById(stageId);
+    if (!el) return;
+    el.classList.remove("board-shake");
+    void el.offsetWidth;
+    el.classList.add("board-shake");
+    setTimeout(() => el.classList.remove("board-shake"), 260);
+  }
+
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed.profile) profile = { ...profile, ...parsed.profile };
+      if (typeof profile.elo !== "number") profile.elo = 0;
+      if (parsed.stats) stats = { ...stats, ...parsed.stats };
+      if (Array.isArray(parsed.customBots)) customBots = parsed.customBots;
+      if (Array.isArray(parsed.completedLessons)) completedLessons = new Set(parsed.completedLessons);
+      if (Array.isArray(parsed.solvedPuzzles)) solvedPuzzles = new Set(parsed.solvedPuzzles);
+      SoundFX.setEnabled(profile.soundOn !== false);
+      const foundBot = getAllBots().find(b => b.id === profile.botId);
+      if (foundBot) selectedBot = foundBot;
+    } catch (_) {}
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        profile, stats, customBots,
+        completedLessons: Array.from(completedLessons),
+        solvedPuzzles: Array.from(solvedPuzzles)
+      }));
+    } catch (_) {}
+  }
+
+  function getActiveZoomCardId() {
+    if (document.getElementById("tab-play").classList.contains("active") &&
+        document.getElementById("playArena").style.display !== "none") {
+      return "playBoardCard";
+    }
+    if (document.getElementById("tab-local").classList.contains("active") &&
+        document.getElementById("localArena").style.display !== "none") {
+      return "localBoardCard";
+    }
+    return null;
+  }
+
+  function setBoardZoom(active, cardId) {
+    document.body.classList.toggle("board-zoomed", active);
+    document.querySelectorAll(".zoom-focus-card").forEach(c => c.classList.remove("zoomed"));
+    if (active && cardId) {
+      const card = document.getElementById(cardId);
+      if (card) card.classList.add("zoomed");
+    }
+  }
+
+  function toggleActiveBoardZoom() {
+    if (document.body.classList.contains("board-zoomed")) {
+      setBoardZoom(false);
+      return;
+    }
+    const cardId = getActiveZoomCardId();
+    if (cardId) setBoardZoom(true, cardId);
+  }
+
+  document.getElementById("zoomPlayBtn").addEventListener("click", () => setBoardZoom(true, "playBoardCard"));
+  document.getElementById("exitPlayZoomBtn").addEventListener("click", () => setBoardZoom(false));
+  document.getElementById("zoomLocalBtn").addEventListener("click", () => setBoardZoom(true, "localBoardCard"));
+  document.getElementById("exitLocalZoomBtn").addEventListener("click", () => setBoardZoom(false));
+
+  document.addEventListener("keydown", (e) => {
+    const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "select" || tag === "textarea" || e.target?.isContentEditable) return;
+    if (document.querySelector(".modal-backdrop.open")) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (e.key === "Escape" && document.body.classList.contains("board-zoomed")) {
+      setBoardZoom(false);
+    } else if (e.key === "z" || e.key === "Z") {
+      toggleActiveBoardZoom();
+    }
+  });
+
+  function updateSoundButton() {
+    const btn = document.getElementById("soundToggleBtn");
+    const on = SoundFX.isEnabled();
+    btn.textContent = on ? "🔊 Sound: On" : "🔇 Sound: Off";
+    btn.setAttribute("aria-pressed", String(on));
+  }
+
+  document.getElementById("soundToggleBtn").addEventListener("click", () => {
+    const next = !SoundFX.isEnabled();
+    profile.soundOn = next;
+    SoundFX.setEnabled(next);
+    updateSoundButton();
+    if (next) SoundFX.shift();
+    persistState();
+  });
+
+  function applyVisualSettings() {
+    document.body.setAttribute("data-theme", profile.theme);
+    document.body.setAttribute("data-piece-fill", profile.pieceFill);
+    document.body.setAttribute("data-piece-style", profile.pieceStyle);
+    document.body.setAttribute("data-texture", profile.texture);
+    document.documentElement.style.setProperty("--piece-scale", profile.pieceScale);
+    document.documentElement.style.setProperty("--board-radius", profile.boardRadius);
+
+    document.getElementById("themeSelect").value = profile.theme;
+    document.getElementById("playerNameInput").value = profile.name;
+    document.getElementById("playerAvatarSelect").value = profile.avatar;
+    document.getElementById("playerTaglineInput").value = profile.tagline;
+    document.getElementById("pieceFillSelect").value = profile.pieceFill;
+    document.getElementById("pieceStyleSelect").value = profile.pieceStyle;
+    document.getElementById("textureSelect").value = profile.texture;
+    document.getElementById("pieceScaleSelect").value = profile.pieceScale;
+    document.getElementById("boardRadiusSelect").value = profile.boardRadius;
+
+    document.getElementById("profileAvatarPreview").textContent = profile.avatar;
+    document.getElementById("profileDisplayName").textContent = profile.name;
+    document.getElementById("profileEloBadge").textContent = `Elo: ${profile.elo}`;
+    document.getElementById("profileTaglinePreview").textContent = profile.tagline;
+    document.getElementById("cardNameVal").textContent = profile.name;
+    document.getElementById("cardEloVal").textContent = profile.elo;
+    document.getElementById("cardBotVal").textContent = selectedBot.name;
+    document.getElementById("cardStyleVal").textContent =
+      `${document.getElementById("pieceFillSelect").selectedOptions[0].text} • ${document.getElementById("textureSelect").selectedOptions[0].text} • ${document.getElementById("pieceStyleSelect").selectedOptions[0].text}`;
+    document.getElementById("headerPlayerSubtitle").textContent =
+      `Player: ${profile.name} • Elo ${profile.elo} • ${document.getElementById("themeSelect").selectedOptions[0].text}`;
+    updateSoundButton();
+  }
+
+  function syncModeControlStates() {
+    const pMeta = MODE_META[playActiveMode];
+    document.getElementById("mainShiftGrid").style.display = pMeta.shifting ? "grid" : "none";
+    document.getElementById("anomalyBtn").disabled = !pMeta.rocket || !!rk || turn !== "w";
+    document.getElementById("activePlayModeBadge").textContent = pMeta.label;
+
+    const lMeta = MODE_META[localActiveMode];
+    document.getElementById("localShiftGrid").style.display = lMeta.shifting ? "grid" : "none";
+    document.getElementById("localAnomalyBtn").disabled = !lMeta.rocket || !!localRk;
+    document.getElementById("activeLocalModeBadge").textContent = lMeta.label;
+  }
+
+  document.querySelectorAll("#playModeGrid .mode-option").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#playModeGrid .mode-option").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      playSelectedMode = btn.dataset.mode;
+    });
+  });
+
+  document.getElementById("startPlayChessBtn").addEventListener("click", () => {
+    playActiveMode = playSelectedMode;
+    document.getElementById("playLauncher").style.display = "none";
+    document.getElementById("playArena").style.display = "grid";
+    syncModeControlStates();
+    startNewGame();
+  });
+
+  document.getElementById("changePlayModeBtn").addEventListener("click", () => {
+    setBoardZoom(false);
+    document.getElementById("playArena").style.display = "none";
+    document.getElementById("playLauncher").style.display = "block";
+  });
+
+  document.querySelectorAll("#localModeGrid .mode-option").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#localModeGrid .mode-option").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      localSelectedMode = btn.dataset.mode;
+    });
+  });
+
+  document.getElementById("startLocalChessBtn").addEventListener("click", () => {
+    localActiveMode = localSelectedMode;
+    document.getElementById("localLauncher").style.display = "none";
+    document.getElementById("localArena").style.display = "grid";
+    syncModeControlStates();
+    startNewLocalGame();
+  });
+
+  document.getElementById("changeLocalModeBtn").addEventListener("click", () => {
+    setBoardZoom(false);
+    document.getElementById("localArena").style.display = "none";
+    document.getElementById("localLauncher").style.display = "block";
+  });
+
+  function createPieceElement(p) {
+    const span = document.createElement("span");
+    const isWhite = p[0] === "w";
+    const type = p[1];
+    const isRocket = type === "M";
+    span.className = `piece ${isWhite ? "piece-white" : "piece-black"}${isRocket ? " rocket-pawn" : ""}`;
+    span.textContent = FILLED_GLYPH[type] || "";
+    if (isRocket) {
+      const fin = document.createElement("span");
+      fin.className = "rocket-fin";
+      fin.textContent = "🚀";
+      span.appendChild(fin);
+    }
+    return span;
+  }
+
+  function createInitialBoard() {
+    return [
+      ["bR","bN","bB","bQ","bK","bB","bN","bR"],
+      ["bP","bP","bP","bP","bP","bP","bP","bP"],
+      [null,null,null,null,null,null,null,null],
+      [null,null,null,null,null,null,null,null],
+      [null,null,null,null,null,null,null,null],
+      [null,null,null,null,null,null,null,null],
+      ["wP","wP","wP","wP","wP","wP","wP","wP"],
+      ["wR","wN","wB","wQ","wK","wB","wN","wR"]
+    ];
+  }
+
+  function cloneBoard(b) { return b.map(r => r.slice()); }
+  function pieceColor(p) { return p ? p[0] : null; }
+  function pieceType(p) { return p ? p[1] : null; }
+  function algebraic(r, c) { return "abcdefgh"[c] + (8 - r); }
+
+  function visY(r, c, oL, oR) {
+    return r + 2 + (c < 4 ? oL : oR);
+  }
+
+  function atVis(vy, c, oL, oR) {
+    if (c < 0 || c > 7) return null;
+    const r = vy - 2 - (c < 4 ? oL : oR);
+    return (r < 0 || r > 7) ? null : { r, c };
+  }
+
+  function swapBoardHalves(b) {
+    for (let r = 0; r < 8; r++) {
+      const leftHalf = b[r].slice(0, 4);
+      const rightHalf = b[r].slice(4, 8);
+      for (let c = 0; c < 4; c++) {
+        b[r][c] = rightHalf[c];
+        b[r][c + 4] = leftHalf[c];
+      }
+    }
+  }
+
+  function findKing(b, color) {
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        if (b[r][c] === color + "K") return [r, c];
+      }
+    }
+    return null;
+  }
+
+  function rawMovesOnGrid(b, r, c, oL, oR) {
+    const p = b[r][c];
+    if (!p) return [];
+    const color = pieceColor(p);
+    const type = pieceType(p);
+    const enemy = color === "w" ? "b" : "w";
+    const vy = visY(r, c, oL, oR);
+    const res = [];
+
+    if (type === "M") {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dy && !dx) continue;
+          const t = atVis(vy + dy, c + dx, oL, oR);
+          if (!t) continue;
+          const occ = b[t.r][t.c];
+          if (!occ || (pieceColor(occ) === enemy && pieceType(occ) !== "K")) {
+            res.push({ fr: r, fc: c, tr: t.r, tc: t.c });
+          }
+        }
+      }
+      return res;
+    }
+
+    const ray = (dirs, lim = 8) => {
+      for (const [dy, dx] of dirs) {
+        for (let k = 1; k <= lim; k++) {
+          const t = atVis(vy + dy * k, c + dx * k, oL, oR);
+          if (!t) break;
+          const occ = b[t.r][t.c];
+          if (!occ) {
+            res.push({ fr: r, fc: c, tr: t.r, tc: t.c });
+          } else {
+            if (pieceColor(occ) === enemy && pieceType(occ) !== "K") {
+              res.push({ fr: r, fc: c, tr: t.r, tc: t.c });
+            }
+            break;
+          }
+        }
+      }
+    };
+
+    if (type === "P") {
+      const dir = color === "w" ? -1 : 1;
+      const startRow = color === "w" ? 6 : 1;
+      const promoRow = color === "w" ? 0 : 7;
+      const f1 = atVis(vy + dir, c, oL, oR);
+      if (f1 && !b[f1.r][f1.c]) {
+        res.push({ fr: r, fc: c, tr: f1.r, tc: f1.c, needsPromo: f1.r === promoRow });
+        const f2 = atVis(vy + dir * 2, c, oL, oR);
+        if (r === startRow && f2 && !b[f2.r][f2.c]) {
+          res.push({ fr: r, fc: c, tr: f2.r, tc: f2.c, needsPromo: false });
+        }
+      }
+      for (const dx of [-1, 1]) {
+        const cp = atVis(vy + dir, c + dx, oL, oR);
+        if (cp && b[cp.r][cp.c] && pieceColor(b[cp.r][cp.c]) === enemy && pieceType(b[cp.r][cp.c]) !== "K") {
+          res.push({ fr: r, fc: c, tr: cp.r, tc: cp.c, needsPromo: cp.r === promoRow });
+        }
+      }
+      return res;
+    }
+
+    if (type === "R") ray([[-1,0],[1,0],[0,-1],[0,1]]);
+    else if (type === "B") ray([[-1,-1],[-1,1],[1,-1],[1,1]]);
+    else if (type === "Q") ray([[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]]);
+    else if (type === "K") ray([[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]], 1);
+    else if (type === "N") {
+      for (const [dy, dx] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+        const t = atVis(vy + dy, c + dx, oL, oR);
+        if (t && (!b[t.r][t.c] || (pieceColor(b[t.r][t.c]) === enemy && pieceType(b[t.r][t.c]) !== "K"))) {
+          res.push({ fr: r, fc: c, tr: t.r, tc: t.c });
+        }
+      }
+    }
+    return res;
+  }
+
+  function isSquareAttackedOnGrid(b, tr, tc, byColor, oL, oR) {
+    const tVy = visY(tr, tc, oL, oR);
+
+    for (const [dy, dx] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+      for (let k = 1; k <= 12; k++) {
+        const cell = atVis(tVy + dy * k, tc + dx * k, oL, oR);
+        if (!cell) break;
+        const occ = b[cell.r][cell.c];
+        if (!occ) continue;
+        if (pieceColor(occ) === byColor && (pieceType(occ) === "R" || pieceType(occ) === "Q")) {
+          return true;
+        }
+        break;
+      }
+    }
+
+    for (const [dy, dx] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      for (let k = 1; k <= 12; k++) {
+        const cell = atVis(tVy + dy * k, tc + dx * k, oL, oR);
+        if (!cell) break;
+        const occ = b[cell.r][cell.c];
+        if (!occ) continue;
+        if (pieceColor(occ) === byColor && (pieceType(occ) === "B" || pieceType(occ) === "Q")) {
+          return true;
+        }
+        break;
+      }
+    }
+
+    for (const [dy, dx] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+      const cell = atVis(tVy + dy, tc + dx, oL, oR);
+      if (!cell) continue;
+      const occ = b[cell.r][cell.c];
+      if (occ && pieceColor(occ) === byColor && pieceType(occ) === "N") return true;
+    }
+
+    const pDir = byColor === "w" ? -1 : 1;
+    for (const dx of [-1, 1]) {
+      const cell = atVis(tVy - pDir, tc + dx, oL, oR);
+      if (!cell) continue;
+      const occ = b[cell.r][cell.c];
+      if (occ && pieceColor(occ) === byColor && pieceType(occ) === "P") return true;
+    }
+
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (!dy && !dx) continue;
+        const cell = atVis(tVy + dy, tc + dx, oL, oR);
+        if (!cell) continue;
+        const occ = b[cell.r][cell.c];
+        if (occ && pieceColor(occ) === byColor && (pieceType(occ) === "K" || pieceType(occ) === "M")) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  function isInCheckOnGrid(b, color, oL, oR) {
+    const kPos = findKing(b, color);
+    if (!kPos) return false;
+    return isSquareAttackedOnGrid(b, kPos[0], kPos[1], color === "w" ? "b" : "w", oL, oR);
+  }
+
+  function applyMoveToBoard(b, m) {
+    const nb = cloneBoard(b);
+    const p = nb[m.fr][m.fc];
+    nb[m.fr][m.fc] = null;
+    if (!nb[m.tr][m.tc] || pieceType(nb[m.tr][m.tc]) !== "K") {
+      nb[m.tr][m.tc] = m.promo || p;
+    }
+    return nb;
+  }
+
+  function getLegalMovesOnGrid(b, color, oL, oR, allowRocket = true) {
+    const legal = [];
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = b[r][c];
+        if (!p || pieceColor(p) !== color) continue;
+        if (!allowRocket && pieceType(p) === "M") continue;
+        for (const m of rawMovesOnGrid(b, r, c, oL, oR)) {
+          const nextB = applyMoveToBoard(b, m);
+          if (!isInCheckOnGrid(nextB, color, oL, oR)) legal.push(m);
+        }
+      }
+    }
+    return legal;
+  }
+
+  function hasAnyLegalAction(b, color, oL, oR, modeKey, activeRk) {
+    const meta = MODE_META[modeKey];
+    if (activeRk) {
+      return getLegalMovesOnGrid(b, color, oL, oR, meta.rocket).some(m => m.fr === activeRk.r && m.fc === activeRk.c);
+    }
+    if (getLegalMovesOnGrid(b, color, oL, oR, meta.rocket).length > 0) return true;
+    if (meta.shifting) {
+      for (const [w, d] of [["L", -2], ["L", 2], ["R", -2], ["R", 2]]) {
+        const nL = w === "L" ? oL + d : oL;
+        const nR = w === "R" ? oR + d : oR;
+        if (Math.abs(nL) <= 2 && Math.abs(nR) <= 2 && !isInCheckOnGrid(b, color, nL, nR)) return true;
+      }
+    }
+    return false;
+  }
+
+  function transformRandomPawnToRocket(b, color) {
+    const candidates = [];
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        if (b[r][c] === color + "P") candidates.push([r, c]);
+      }
+    }
+    if (!candidates.length) return false;
+    const [pr, pc] = candidates[Math.floor(Math.random() * candidates.length)];
+    b[pr][pc] = color + "M";
+    return true;
+  }
+
+  function formatMoveNotation(bBefore, move) {
+    const p = bBefore[move.fr][move.fc];
+    const cap = bBefore[move.tr][move.tc] ? "x" : "-";
+    const t = pieceType(p);
+    const prefix = t === "P" ? "" : (t === "M" ? "🚀" : t);
+    const promoSym = move.promo ? "=" + pieceType(move.promo) : "";
+    return `${prefix}${algebraic(move.fr, move.fc)}${cap}${algebraic(move.tr, move.tc)}${promoSym}`;
+  }
+
+  function calculateEloDelta(playerElo, botElo, outcome) {
+    const expected = 1 / (1 + Math.pow(10, (botElo - playerElo) / 400));
+    const score = outcome === "win" ? 1 : outcome === "draw" ? 0.5 : 0;
+    const rawDelta = Math.round(28 * (score - expected));
+    if (outcome === "win") return Math.max(8, rawDelta);
+    if (outcome === "draw") return Math.max(0, rawDelta);
+    return Math.min(-3, rawDelta);
+  }
+
+  function settleGameEloIfNeeded() {
+    if (gameEloSettled) return;
+    if (hasAnyLegalAction(board, turn, offL, offR, playActiveMode, rk)) return;
+    const inChk = isInCheckOnGrid(board, turn, offL, offR);
+    let outcome = "draw";
+    if (inChk) outcome = turn === "b" ? "win" : "loss";
+    const delta = calculateEloDelta(profile.elo, selectedBot.elo, outcome);
+    profile.elo = Math.max(0, profile.elo + delta);
+    gameEloSettled = true;
+
+    let extraMsg = "";
+    if (outcome === "win") {
+      stats.winStreak += 1;
+      stats.bestStreak = Math.max(stats.bestStreak, stats.winStreak);
+      const botIdx = DEFAULT_BOTS.findIndex(b => b.id === selectedBot.id);
+      if (botIdx >= 0 && botIdx === stats.gauntletIndex && stats.gauntletIndex < DEFAULT_BOTS.length - 1) {
+        stats.gauntletIndex += 1;
+        extraMsg = ` • Gauntlet unlocked: ${DEFAULT_BOTS[stats.gauntletIndex].name}!`;
+      }
+      SoundFX.win();
+    } else if (outcome === "loss") {
+      stats.winStreak = 0;
+      SoundFX.loss();
+    } else {
+      stats.winStreak = 0;
+    }
+
+    const sign = delta >= 0 ? "+" : "";
+    const label = outcome === "win" ? "Victory" : outcome === "loss" ? "Defeat" : "Draw";
+    document.getElementById("eloResultBanner").textContent =
+      `${label} vs. ${selectedBot.name} (${selectedBot.elo} Elo): ${sign}${delta} Elo → New Elo: ${profile.elo} • Streak: ${stats.winStreak}${extraMsg}`;
+    applyVisualSettings();
+    renderStats();
+    persistState();
+  }
+
+  function evalMaterial(b, color) {
+    let s = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const p = b[r][c];
+        if (!p) continue;
+        const v = PIECE_VALUE[pieceType(p)] || 100;
+        s += pieceColor(p) === color ? v : -v;
+      }
+    }
+    return s;
+  }
+
+  function chooseBotAction() {
+    const w = selectedBot.weights;
+    const allowRocket = MODE_META[playActiveMode].rocket;
+    const moves = getLegalMovesOnGrid(board, "b", offL, offR, allowRocket);
+    const candidates = [];
+
+    for (const m of moves) {
+      const movingPiece = board[m.fr][m.fc];
+      const targetPiece = board[m.tr][m.tc];
+      const after = applyMoveToBoard(board, m);
+      let score = (evalMaterial(after, "b") - evalMaterial(board, "b")) * w.material;
+
+      if (targetPiece && pieceType(targetPiece) !== "K") {
+        score += (PIECE_VALUE[pieceType(targetPiece)] || 100) * 0.95 * w.material;
+      }
+      if (pieceType(movingPiece) === "M") score += 50 * w.aggression;
+      if (isInCheckOnGrid(after, "w", offL, offR)) score += 55 * w.aggression;
+      score += (7 - (Math.abs(3.5 - m.tr) + Math.abs(3.5 - m.tc))) * 5 * w.center;
+
+      if (isSquareAttackedOnGrid(after, m.tr, m.tc, "w", offL, offR)) {
+        const myVal = PIECE_VALUE[pieceType(movingPiece)] || 100;
+        const capVal = targetPiece ? (PIECE_VALUE[pieceType(targetPiece)] || 0) : 0;
+        if (myVal > capVal) score -= (myVal - capVal) * 0.95 * w.trapAvoid;
+      }
+
+      if (w.lookahead) {
+        const oppMoves = getLegalMovesOnGrid(after, "w", offL, offR, allowRocket);
+        if (!oppMoves.length) {
+          score += 50000;
+        } else {
+          let worstAfterOpp = Infinity;
+          for (const om of oppMoves.slice(0, 24)) {
+            const afterOpp = applyMoveToBoard(after, om);
+            const oppCap = after[om.tr][om.tc];
+            let net = evalMaterial(afterOpp, "b") - evalMaterial(board, "b");
+            if (oppCap && pieceType(oppCap) !== "K") {
+              net -= (PIECE_VALUE[pieceType(oppCap)] || 100) * (w.overlord ? 1.25 : 0.9);
+            }
+            if (net < worstAfterOpp) worstAfterOpp = net;
+          }
+          score += worstAfterOpp * (w.overlord ? 1.4 : 0.75);
+        }
+      }
+
+      if (w.randomNoise > 0) score += (Math.random() - 0.5) * 2 * w.randomNoise;
+      candidates.push({ kind: "move", move: m, score });
+    }
+
+    if (MODE_META[playActiveMode].shifting) {
+      for (const [which, delta] of [["L", -2], ["L", 2], ["R", -2], ["R", 2]]) {
+        const nL = which === "L" ? offL + delta : offL;
+        const nR = which === "R" ? offR + delta : offR;
+        if (Math.abs(nL) > 2 || Math.abs(nR) > 2) continue;
+        if (isInCheckOnGrid(board, "b", nL, nR)) continue;
+
+        let shiftScore = (Math.random() < selectedBot.shiftChance ? 65 : -25);
+        if (isInCheckOnGrid(board, "w", nL, nR)) shiftScore += 65 * w.aggression;
+        if (isInCheckOnGrid(board, "b", offL, offR)) shiftScore += 180;
+        if (w.randomNoise > 0) shiftScore += (Math.random() - 0.5) * 2 * w.randomNoise;
+        candidates.push({ kind: "shift", which, delta, score: shiftScore });
+      }
+    }
+
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => b.score - a.score);
+    return candidates[0];
+  }
+
+  function openPromotionPicker(modeTag, move, color) {
+    pendingPromotion = { modeTag, move, color };
+    document.getElementById("promoModal").classList.add("open");
+  }
+
+  document.querySelectorAll(".promo-pick").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (!pendingPromotion) return;
+      const chosenType = btn.dataset.promo;
+      const { modeTag, move, color } = pendingPromotion;
+      pendingPromotion = null;
+      document.getElementById("promoModal").classList.remove("open");
+      move.promo = color + chosenType;
+      move.needsPromo = false;
+      if (modeTag === "main") executeMainMove(move);
+      else if (modeTag === "local") executeLocalMove(move);
+    });
+  });
+
+  function rollAnomalyEffect(b, curOffL, curOffR, allowShift, currentBaseFuel) {
+    const pool = ["rocket", "overdrive"];
+    if (allowShift) pool.push("shiftSurge", "mirrorSwap");
+    const kind = pool[Math.floor(Math.random() * pool.length)];
+
+    if (kind === "rocket") {
+      transformRandomPawnToRocket(b, "w");
+      transformRandomPawnToRocket(b, "b");
+      return { kind, label: "🚀 Rocket Spawn", desc: "Rocket Spawn: 1 random pawn per side became a Rocket Pawn!", baseFuel: currentBaseFuel, freeShifts: 0, offL: curOffL, offR: curOffR };
+    }
+    if (kind === "overdrive") {
+      return { kind, label: "🔥 Fuel Overdrive", desc: "Fuel Overdrive: Rocket Pawns launch with 8 Fuel instead of 6!", baseFuel: 8, freeShifts: 0, offL: curOffL, offR: curOffR };
+    }
+    if (kind === "shiftSurge") {
+      return { kind, label: "⬆ Shift Surge", desc: "Shift Surge: +1 Free Board Shift unlocked (doesn't end your turn)!", baseFuel: currentBaseFuel, freeShifts: 1, offL: curOffL, offR: curOffR };
+    }
+    swapBoardHalves(b);
+    return { kind, label: "🪞 Mirror Swap", desc: "Mirror Swap: Left and right puzzle halves swapped places!", baseFuel: currentBaseFuel, freeShifts: 0, offL: curOffR, offR: curOffL };
+  }
+
+  function resolveAnomaly(accepted) {
+    if (!pendingAnomaly) return;
+    const { modeTag, acceptChance } = pendingAnomaly;
+    pendingAnomaly = null;
+    document.getElementById("anomalyModal").classList.remove("open");
+
+    if (modeTag === "main") {
+      const pct = Math.round((acceptChance ?? 0.5) * 100);
+      if (!accepted) {
+        history.push({
+          board: cloneBoard(board), offL, offR, turn,
+          lastMove: lastMove ? { ...lastMove } : null, rkBaseFuel, freeShiftsMain
+        });
+        moveNotationList.push("⚡Anomaly(✕)");
+        stats.movesPlayed += 1;
+        document.getElementById("anomalyStatusBanner").textContent =
+          `${selectedBot.name} declined the anomaly request (${pct}% accept chance). Turn passes to ${selectedBot.name}.`;
+        lastMove = null; hintSquares = null; selectedSq = null; legalMovesForSelected = []; rk = null;
+        turn = "b";
+        renderBoard();
+        setTimeout(runMainBotTurn, 260);
+        return;
+      }
+
+      const allowShift = MODE_META[playActiveMode].shifting;
+      const res = rollAnomalyEffect(board, offL, offR, allowShift, rkBaseFuel);
+      offL = res.offL;
+      offR = res.offR;
+      rkBaseFuel = res.baseFuel;
+      SoundFX.anomaly();
+      if (res.kind === "mirrorSwap") triggerShake("playBoardStage");
+      document.getElementById("anomalyStatusBanner").textContent =
+        `${selectedBot.name} accepted (${pct}% chance)! ${res.desc}`;
+
+      if (res.kind === "shiftSurge") {
+        freeShiftsMain += res.freeShifts;
+        moveNotationList.push("⚡ShiftSurge(✓)");
+        renderBoard();
+        return;
+      }
+
+      history.push({
+        board: cloneBoard(board), offL, offR, turn,
+        lastMove: lastMove ? { ...lastMove } : null, rkBaseFuel, freeShiftsMain
+      });
+      moveNotationList.push(`⚡${res.label}(✓)`);
+      stats.movesPlayed += 1;
+      lastMove = null; hintSquares = null; selectedSq = null; legalMovesForSelected = []; rk = null;
+      turn = "b";
+      renderBoard();
+      setTimeout(runMainBotTurn, 260);
+    } else if (modeTag === "local") {
+      if (!accepted) {
+        localHistory.push({
+          board: cloneBoard(localBoard), offL: localOffL, offR: localOffR,
+          turn: localTurn, lastMove: localLastMove ? { ...localLastMove } : null,
+          flipped: localFlipped, rkBaseFuel: localRkBaseFuel, freeShiftsLocal
+        });
+        localNotationList.push("⚡Anomaly(✕)");
+        stats.movesPlayed += 1;
+        document.getElementById("localAnomalyStatusBanner").textContent = "Other player declined the anomaly request.";
+        localLastMove = null; localSelected = null; localLegal = []; localRk = null;
+        localTurn = localTurn === "w" ? "b" : "w";
+        renderLocalBoard();
+        persistState();
+        if (hasAnyLegalAction(localBoard, localTurn, localOffL, localOffR, localActiveMode, null)) {
+          triggerSmoothLocalTurnFlip(localTurn);
+        }
+        return;
+      }
+
+      const allowShift = MODE_META[localActiveMode].shifting;
+      const res = rollAnomalyEffect(localBoard, localOffL, localOffR, allowShift, localRkBaseFuel);
+      localOffL = res.offL;
+      localOffR = res.offR;
+      localRkBaseFuel = res.baseFuel;
+      SoundFX.anomaly();
+      if (res.kind === "mirrorSwap") triggerShake("localBoardStage");
+      document.getElementById("localAnomalyStatusBanner").textContent =
+        `Anomaly accepted! ${res.desc}`;
+
+      if (res.kind === "shiftSurge") {
+        freeShiftsLocal += res.freeShifts;
+        localNotationList.push("⚡ShiftSurge(✓)");
+        renderLocalBoard();
+        persistState();
+        return;
+      }
+
+      localHistory.push({
+        board: cloneBoard(localBoard), offL: localOffL, offR: localOffR,
+        turn: localTurn, lastMove: localLastMove ? { ...localLastMove } : null,
+        flipped: localFlipped, rkBaseFuel: localRkBaseFuel, freeShiftsLocal
+      });
+      localNotationList.push(`⚡${res.label}(✓)`);
+      stats.movesPlayed += 1;
+      localLastMove = null; localSelected = null; localLegal = []; localRk = null;
+      localTurn = localTurn === "w" ? "b" : "w";
+      renderLocalBoard();
+      persistState();
+      if (hasAnyLegalAction(localBoard, localTurn, localOffL, localOffR, localActiveMode, null)) {
+        triggerSmoothLocalTurnFlip(localTurn);
+      }
+    }
+  }
+
+  document.getElementById("anomalyAcceptBtn").addEventListener("click", () => resolveAnomaly(true));
+  document.getElementById("anomalyDeclineBtn").addEventListener("click", () => resolveAnomaly(false));
+
+  function triggerMainAnomaly() {
+    if (!MODE_META[playActiveMode].rocket) return;
+    if (turn !== "w" || rk || gameEloSettled || pendingPromotion || pendingAnomaly) return;
+    const chance = getBotAcceptProbability(selectedBot);
+    const accepted = Math.random() < chance;
+    pendingAnomaly = { modeTag: "main", acceptChance: chance };
+    resolveAnomaly(accepted);
+  }
+
+  function triggerLocalAnomaly() {
+    if (!MODE_META[localActiveMode].rocket) return;
+    if (localTransitioning || localRk || pendingPromotion || pendingAnomaly) return;
+    if (!hasAnyLegalAction(localBoard, localTurn, localOffL, localOffR, localActiveMode, null)) return;
+    pendingAnomaly = { modeTag: "local" };
+    const sender = localTurn === "w" ? "Player 1 (White)" : "Player 2 (Black)";
+    const responder = localTurn === "w" ? "Player 2 (Black)" : "Player 1 (White)";
+    document.getElementById("anomalyPromptText").textContent =
+      `${sender} sent an Anomaly Request! ${responder}, do you accept?`;
+    document.getElementById("anomalyModal").classList.add("open");
+  }
+
+  function updateGameStatus() {
+    const statusEl = document.getElementById("gameStatus");
+    const totalBots = getAllBots().length;
+    const chancePct = Math.round(getBotAcceptProbability(selectedBot) * 100);
+    document.getElementById("botTag").textContent =
+      `${selectedBot.level || "Custom"} • ${selectedBot.tier} • ${selectedBot.elo} Elo • ${chancePct}% Anomaly`;
+    const hasMoves = hasAnyLegalAction(board, turn, offL, offR, playActiveMode, rk);
+    const inChk = isInCheckOnGrid(board, turn, offL, offR);
+
+    if (!hasMoves) {
+      statusEl.textContent = inChk
+        ? (turn === "w" ? `Checkmate! ${selectedBot.name} wins.` : `Checkmate! ${profile.name} wins!`)
+        : "Stalemate! Draw.";
+      settleGameEloIfNeeded();
+      return;
+    }
+    if (rk) {
+      statusEl.textContent = turn === "w"
+        ? `🚀 Steer Rocket Pawn from ${algebraic(rk.r, rk.c)} (${rk.fuel}/${rk.maxFuel} fuel) or End Rocket Turn`
+        : `🚀 ${selectedBot.name} steering Rocket Pawn...`;
+      return;
+    }
+    const surgeNote = freeShiftsMain > 0 && turn === "w" ? ` • ⚡${freeShiftsMain} Free Shift` : "";
+    statusEl.textContent =
+      `${turn === "w" ? `${profile.name}'s turn (White)` : `${selectedBot.name} thinking...`} vs. ${selectedBot.name} (${totalBots} bots)${inChk ? " — CHECK!" : ""}${surgeNote}`;
+  }
+
+  function renderPuzzleGridInto(boardEl, b, oL, oR, selPos, legalList, lastMv, isFlipped, onClickCell, hSquares = null) {
+    boardEl.innerHTML = "";
+    const wCheck = isInCheckOnGrid(b, "w", oL, oR);
+    const bCheck = isInCheckOnGrid(b, "b", oL, oR);
+    const wKing = findKing(b, "w");
+    const bKing = findKing(b, "b");
+
+    for (let vr = 0; vr < 12; vr++) {
+      for (let vc = 0; vc < 8; vc++) {
+        const vy = isFlipped ? (13 - vr) : vr;
+        const c = isFlipped ? (7 - vc) : vc;
+        const cell = atVis(vy, c, oL, oR);
+        const sq = document.createElement("div");
+
+        if (!cell) {
+          sq.className = "square void";
+          boardEl.appendChild(sq);
+          continue;
+        }
+
+        const { r, c: bc } = cell;
+        const p = b[r][bc];
+        sq.className = `square ${(r + bc) % 2 === 0 ? "light" : "dark"}${bc === 3 ? " center-seam" : ""}`;
+
+        if (vr === 11) {
+          const fSpan = document.createElement("span");
+          fSpan.className = "coord-file";
+          fSpan.textContent = "abcdefgh"[bc];
+          sq.appendChild(fSpan);
+        }
+        if (vc === 0) {
+          const rSpan = document.createElement("span");
+          rSpan.className = "coord-rank";
+          rSpan.textContent = String(8 - r);
+          sq.appendChild(rSpan);
+        }
+
+        if (selPos && selPos[0] === r && selPos[1] === bc) sq.classList.add("selected");
+        if (lastMv && ((lastMv.fr === r && lastMv.fc === bc) || (lastMv.tr === r && lastMv.tc === bc))) {
+          sq.classList.add("last-move");
+        }
+        if (hSquares && ((hSquares.fr === r && hSquares.fc === bc) || (hSquares.tr === r && hSquares.tc === bc))) {
+          sq.classList.add("hint-sq");
+        }
+        if (legalList.some(m => m.tr === r && m.tc === bc)) {
+          sq.classList.add("legal");
+          if (p) sq.classList.add("has-piece");
+        }
+        if ((wCheck && wKing && wKing[0] === r && wKing[1] === bc) ||
+            (bCheck && bKing && bKing[0] === r && bKing[1] === bc)) {
+          sq.classList.add("in-check");
+        }
+
+        if (p) sq.appendChild(createPieceElement(p));
+        sq.addEventListener("click", () => onClickCell(r, bc));
+        boardEl.appendChild(sq);
+      }
+    }
+  }
+
+  function renderBoard() {
+    renderPuzzleGridInto(
+      document.getElementById("chessboard"),
+      board, offL, offR, selectedSq, legalMovesForSelected, lastMove, flipped, onSquareClick, hintSquares
+    );
+
+    const lk = !!rk || gameEloSettled || turn !== "w";
+    document.getElementById("shiftLeftUpBtn").disabled = lk || offL <= -2;
+    document.getElementById("shiftLeftDownBtn").disabled = lk || offL >= 2;
+    document.getElementById("shiftRightUpBtn").disabled = lk || offR <= -2;
+    document.getElementById("shiftRightDownBtn").disabled = lk || offR >= 2;
+    document.getElementById("anomalyBtn").disabled = !MODE_META[playActiveMode].rocket || lk;
+
+    const rkHud = document.getElementById("mainRocketHud");
+    if (rk && turn === "w") {
+      rkHud.classList.add("active");
+      document.getElementById("mainRkFuel").textContent = rk.fuel;
+      document.getElementById("mainRkMaxFuel").textContent = rk.maxFuel;
+      document.getElementById("mainRkPierce").textContent = rk.pierce;
+    } else {
+      rkHud.classList.remove("active");
+    }
+
+    renderMoveLog();
+    updateGameStatus();
+    renderStats();
+    persistState();
+  }
+
+  function renderMoveLog() {
+    const logEl = document.getElementById("moveLog");
+    document.getElementById("moveCount").textContent =
+      `${moveNotationList.length} ${moveNotationList.length === 1 ? "move" : "moves"}`;
+    if (!moveNotationList.length) {
+      logEl.textContent = `Game started vs. ${selectedBot.name} (${selectedBot.elo} Elo) • ${MODE_META[playActiveMode].label}.`;
+      return;
+    }
+    const lines = [];
+    for (let i = 0; i < moveNotationList.length; i += 2) {
+      lines.push(`${Math.floor(i / 2) + 1}. ${moveNotationList[i]}   ${moveNotationList[i + 1] || ""}`);
+    }
+    logEl.textContent = lines.join("\n");
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function finishMainTurn() {
+    rk = null;
+    selectedSq = null;
+    hintSquares = null;
+    legalMovesForSelected = [];
+    turn = turn === "w" ? "b" : "w";
+    document.getElementById("hintOutput").textContent = "";
+    renderBoard();
+
+    if (turn === "b") {
+      setTimeout(runMainBotTurn, 260);
+    }
+  }
+
+  function executeMainMove(move) {
+    if (!rk) {
+      history.push({
+        board: cloneBoard(board), offL, offR, turn,
+        lastMove: lastMove ? { ...lastMove } : null, rkBaseFuel, freeShiftsMain
+      });
+    }
+    const p = board[move.fr][move.fc];
+    const tgt = board[move.tr][move.tc];
+    moveNotationList.push(formatMoveNotation(board, move));
+    if (turn === "w") stats.movesPlayed += 1;
+
+    board = applyMoveToBoard(board, move);
+    lastMove = move;
+    hintSquares = null;
+
+    const opp = turn === "w" ? "b" : "w";
+    const putsCheck = isInCheckOnGrid(board, opp, offL, offR);
+
+    if (p && pieceType(p) === "M" && !move.promo) {
+      if (!rk) {
+        rk = { r: move.tr, c: move.tc, fuel: rkBaseFuel, maxFuel: rkBaseFuel, pierce: 2 };
+        SoundFX.rocket();
+      } else {
+        rk.r = move.tr;
+        rk.c = move.tc;
+        if (tgt) { SoundFX.capture(); triggerShake("playBoardStage"); }
+        else SoundFX.move();
+      }
+
+      let stop = false;
+      if (tgt) {
+        if (pieceType(tgt) === "P" || pieceType(tgt) === "M") {
+          rk.fuel = rk.maxFuel;
+          rk.pierce = 2;
+        } else if (rk.pierce > 0) {
+          rk.pierce -= 1;
+          rk.fuel -= 1;
+        } else {
+          stop = true;
+        }
+      } else {
+        rk.fuel -= 1;
+      }
+
+      if (putsCheck) { stop = true; SoundFX.check(); }
+
+      if (!stop && rk.fuel > 0) {
+        const nextSteps = getLegalMovesOnGrid(board, turn, offL, offR, true).filter(
+          m => m.fr === rk.r && m.fc === rk.c
+        );
+        if (nextSteps.length > 0) {
+          selectedSq = [rk.r, rk.c];
+          legalMovesForSelected = nextSteps;
+          renderBoard();
+          if (turn === "b") setTimeout(runBotRocketStep, 300);
+          return;
+        }
+      }
+    } else {
+      if (putsCheck) SoundFX.check();
+      else if (tgt) { SoundFX.capture(); triggerShake("playBoardStage"); }
+      else SoundFX.move();
+    }
+
+    finishMainTurn();
+  }
+
+  function runBotRocketStep() {
+    if (!rk || turn !== "b") return;
+    const steps = getLegalMovesOnGrid(board, "b", offL, offR, true).filter(
+      m => m.fr === rk.r && m.fc === rk.c
+    );
+    if (!steps.length) { finishMainTurn(); return; }
+    const cap = steps.find(m => board[m.tr][m.tc]);
+    if (cap) { executeMainMove(cap); return; }
+    finishMainTurn();
+  }
+
+  function runMainBotTurn() {
+    if (turn !== "b" || gameEloSettled) return;
+    const action = chooseBotAction();
+    if (!action) { renderBoard(); return; }
+
+    if (action.kind === "shift") {
+      history.push({
+        board: cloneBoard(board), offL, offR, turn,
+        lastMove: lastMove ? { ...lastMove } : null, rkBaseFuel, freeShiftsMain
+      });
+      if (action.which === "L") offL += action.delta;
+      else offR += action.delta;
+      SoundFX.shift();
+      triggerShake("playBoardStage");
+      moveNotationList.push(`${action.delta < 0 ? "⬆" : "⬇"}${action.which}-Shift`);
+      lastMove = null;
+      finishMainTurn();
+    } else {
+      executeMainMove(action.move);
+    }
+  }
+
+  function performMainShift(which, delta) {
+    if (!MODE_META[playActiveMode].shifting) return;
+    if (turn !== "w" || rk || gameEloSettled || pendingPromotion || pendingAnomaly) return;
+    const nL = which === "L" ? offL + delta : offL;
+    const nR = which === "R" ? offR + delta : offR;
+    if (Math.abs(nL) > 2 || Math.abs(nR) > 2) return;
+    if (isInCheckOnGrid(board, "w", nL, nR)) {
+      document.getElementById("hintOutput").textContent = "❌ Cannot shift into Check!";
+      return;
+    }
+    history.push({
+      board: cloneBoard(board), offL, offR, turn,
+      lastMove: lastMove ? { ...lastMove } : null, rkBaseFuel, freeShiftsMain
+    });
+    offL = nL;
+    offR = nR;
+    hintSquares = null;
+    SoundFX.shift();
+    triggerShake("playBoardStage");
+    moveNotationList.push(`${delta < 0 ? "⬆" : "⬇"}${which}-Shift`);
+    stats.movesPlayed += 1;
+    lastMove = null;
+
+    if (freeShiftsMain > 0) {
+      freeShiftsMain -= 1;
+      document.getElementById("anomalyStatusBanner").textContent =
+        `Shift Surge used! ${freeShiftsMain} free shift left — make your move!`;
+      renderBoard();
+      return;
+    }
+    finishMainTurn();
+  }
+
+  function onSquareClick(r, c) {
+    if (turn !== "w" || gameEloSettled || pendingPromotion || pendingAnomaly) return;
+    if (rk) {
+      const chosen = legalMovesForSelected.find(m => m.tr === r && m.tc === c);
+      if (chosen) executeMainMove({ ...chosen });
+      return;
+    }
+
+    const p = board[r][c];
+    if (selectedSq) {
+      const chosen = legalMovesForSelected.find(m => m.tr === r && m.tc === c);
+      if (chosen) {
+        const copy = { ...chosen };
+        if (copy.needsPromo) {
+          openPromotionPicker("main", copy, "w");
+          return;
+        }
+        executeMainMove(copy);
+        return;
+      }
+    }
+    if (p && pieceColor(p) === "w") {
+      selectedSq = [r, c];
+      const allowRocket = MODE_META[playActiveMode].rocket;
+      legalMovesForSelected = getLegalMovesOnGrid(board, "w", offL, offR, allowRocket).filter(
+        m => m.fr === r && m.fc === c
+      );
+    } else {
+      selectedSq = null;
+      legalMovesForSelected = [];
+    }
+    renderBoard();
+  }
+
+  function startNewGame() {
+    board = createInitialBoard();
+    offL = 0; offR = 0; turn = "w"; rk = null;
+    rkBaseFuel = 6; freeShiftsMain = 0;
+    selectedSq = null; legalMovesForSelected = []; lastMove = null; hintSquares = null;
+    history = []; moveNotationList = []; gameEloSettled = false;
+    pendingPromotion = null; pendingAnomaly = null;
+    document.getElementById("promoModal").classList.remove("open");
+    document.getElementById("anomalyModal").classList.remove("open");
+    stats.gamesStarted += 1;
+    document.getElementById("hintOutput").textContent = "";
+    document.getElementById("eloResultBanner").textContent = "";
+    document.getElementById("anomalyStatusBanner").textContent = "";
+    syncModeControlStates();
+    renderBoard();
+  }
+
+  function renderBotRoster() {
+    const container = document.getElementById("botList");
+    container.innerHTML = "";
+    getAllBots().forEach(bot => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = `bot-card ${bot.id === selectedBot.id ? "active" : ""}`;
+      const chancePct = Math.round(getBotAcceptProbability(bot) * 100);
+      card.innerHTML = `
+        <div class="bot-top">
+          <span class="bot-name">${bot.name}</span>
+          <span class="diff-pill ${bot.tierClass}">${bot.tier} • ${bot.elo}</span>
+        </div>
+        <div class="bot-style">${bot.style} • ${chancePct}% Anomaly Accept</div>
+        <div class="bot-bio">${bot.bio}</div>
+      `;
+      card.addEventListener("click", () => {
+        selectedBot = bot;
+        profile.botId = bot.id;
+        renderBotRoster();
+        applyVisualSettings();
+        startNewGame();
+      });
+      container.appendChild(card);
+    });
+  }
+
+  document.getElementById("createCustomBotBtn").addEventListener("click", () => {
+    const nameInput = document.getElementById("customBotName");
+    const rawName = nameInput.value.trim() || `Custom Bot #${customBots.length + 1}`;
+    const presetKey = document.getElementById("customBotPreset").value;
+    const elo = Number(document.getElementById("customBotElo").value) || 1100;
+    const shiftChance = Number(document.getElementById("customBotShift").value) || 0.4;
+    const preset = PRESET_WEIGHTS[presetKey] || PRESET_WEIGHTS.balanced;
+    const norm = Math.max(0, Math.min(1, (elo - 600) / 2000));
+    const autoAcceptRate = Number((0.9 - norm * 0.85).toFixed(2));
+
+    const tier = elo < 900 ? "Easy" : elo < 1350 ? "Medium" : elo < 1800 ? "Hard" : "Extreme";
+    const tierClass = elo < 900 ? "diff-easy" : elo < 1350 ? "diff-medium" : elo < 1800 ? "diff-hard" : "diff-extreme";
+
+    const newBot = {
+      id: "custom-" + Date.now(),
+      name: rawName,
+      level: "Custom",
+      tier,
+      tierClass,
+      elo,
+      acceptRate: autoAcceptRate,
+      shiftChance,
+      style: `Custom • ${document.getElementById("customBotPreset").selectedOptions[0].text}`,
+      bio: `Player-created bot (${elo} Elo, ${Math.round(shiftChance * 100)}% shift habit).`,
+      weights: { ...preset }
+    };
+
+    customBots.push(newBot);
+    selectedBot = newBot;
+    profile.botId = newBot.id;
+    nameInput.value = "";
+    document.getElementById("customBotMsg").textContent = `Added "${newBot.name}"!`;
+    renderBotRoster();
+    applyVisualSettings();
+    persistState();
+    startNewGame();
+  });
+
+  document.getElementById("clearCustomBotsBtn").addEventListener("click", () => {
+    customBots = [];
+    if (selectedBot.id.startsWith("custom-")) {
+      selectedBot = DEFAULT_BOTS[0];
+      profile.botId = selectedBot.id;
+    }
+    document.getElementById("customBotMsg").textContent = "Cleared custom bots.";
+    renderBotRoster();
+    applyVisualSettings();
+    persistState();
+    startNewGame();
+  });
+
+  function renderLocalMoveLog() {
+    const logEl = document.getElementById("localMoveLog");
+    document.getElementById("localMoveCount").textContent =
+      `${localNotationList.length} ${localNotationList.length === 1 ? "move" : "moves"}`;
+    if (!localNotationList.length) {
+      logEl.textContent = `Local game started (${MODE_META[localActiveMode].label}). White moves first.`;
+      return;
+    }
+    const lines = [];
+    for (let i = 0; i < localNotationList.length; i += 2) {
+      lines.push(`${Math.floor(i / 2) + 1}. ${localNotationList[i]}   ${localNotationList[i + 1] || ""}`);
+    }
+    logEl.textContent = lines.join("\n");
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function updateLocalStatus() {
+    const statusEl = document.getElementById("localGameStatus");
+    const badgeEl = document.getElementById("localSideBadge");
+    badgeEl.textContent = localTurn === "w" ? "White Side" : "Black Side";
+    const hasMoves = hasAnyLegalAction(localBoard, localTurn, localOffL, localOffR, localActiveMode, localRk);
+    const inChk = isInCheckOnGrid(localBoard, localTurn, localOffL, localOffR);
+
+    if (!hasMoves) {
+      statusEl.textContent = inChk
+        ? (localTurn === "w" ? "Checkmate! Black wins." : "Checkmate! White wins!")
+        : "Stalemate! Draw.";
+      return;
+    }
+    if (localRk) {
+      statusEl.textContent = `🚀 Steer Rocket Pawn from ${algebraic(localRk.r, localRk.c)} (${localRk.fuel}/${localRk.maxFuel} fuel) or End Rocket Turn`;
+      return;
+    }
+    const surgeNote = freeShiftsLocal > 0 ? ` • ⚡${freeShiftsLocal} Free Shift` : "";
+    statusEl.textContent = `${localTurn === "w" ? "White to move" : "Black to move"}${inChk ? " — CHECK!" : ""}${surgeNote}`;
+  }
+
+  function renderLocalBoard() {
+    renderPuzzleGridInto(
+      document.getElementById("localChessboard"),
+      localBoard, localOffL, localOffR, localSelected, localLegal, localLastMove, localFlipped, onLocalSquareClick
+    );
+
+    const lk = !!localRk || localTransitioning;
+    document.getElementById("localShiftLeftUpBtn").disabled = lk || localOffL <= -2;
+    document.getElementById("localShiftLeftDownBtn").disabled = lk || localOffL >= 2;
+    document.getElementById("localShiftRightUpBtn").disabled = lk || localOffR <= -2;
+    document.getElementById("localShiftRightDownBtn").disabled = lk || localOffR >= 2;
+    document.getElementById("localAnomalyBtn").disabled = !MODE_META[localActiveMode].rocket || lk;
+
+    const rkHud = document.getElementById("localRocketHud");
+    if (localRk) {
+      rkHud.classList.add("active");
+      document.getElementById("localRkFuel").textContent = localRk.fuel;
+      document.getElementById("localRkMaxFuel").textContent = localRk.maxFuel;
+      document.getElementById("localRkPierce").textContent = localRk.pierce;
+    } else {
+      rkHud.classList.remove("active");
+    }
+
+    renderLocalMoveLog();
+    updateLocalStatus();
+  }
+
+  function triggerSmoothLocalTurnFlip(nextTurn) {
+    if (localBannerTimer) clearTimeout(localBannerTimer);
+    localTransitioning = true;
+
+    const overlay = document.getElementById("localTurnOverlay");
+    const bannerText = document.getElementById("localTurnBannerText");
+    const boardEl = document.getElementById("localChessboard");
+
+    bannerText.textContent = nextTurn === "b" ? "blacks turn" : "whites turn";
+    overlay.classList.add("visible");
+    boardEl.classList.add("flipping-anim");
+
+    setTimeout(() => {
+      localFlipped = nextTurn === "b";
+      renderLocalBoard();
+      boardEl.classList.remove("flipping-anim");
+    }, 320);
+
+    localBannerTimer = setTimeout(() => {
+      overlay.classList.remove("visible");
+      localTransitioning = false;
+      renderLocalBoard();
+    }, 1500);
+  }
+
+  function finishLocalTurn() {
+    localRk = null;
+    localSelected = null;
+    localLegal = [];
+    localTurn = localTurn === "w" ? "b" : "w";
+    renderLocalBoard();
+    persistState();
+
+    if (hasAnyLegalAction(localBoard, localTurn, localOffL, localOffR, localActiveMode, null)) {
+      triggerSmoothLocalTurnFlip(localTurn);
+    }
+  }
+
+  function executeLocalMove(chosen) {
+    if (!localRk) {
+      localHistory.push({
+        board: cloneBoard(localBoard), offL: localOffL, offR: localOffR,
+        turn: localTurn, lastMove: localLastMove ? { ...localLastMove } : null,
+        flipped: localFlipped, rkBaseFuel: localRkBaseFuel, freeShiftsLocal
+      });
+    }
+    const p = localBoard[chosen.fr][chosen.fc];
+    const tgt = localBoard[chosen.tr][chosen.tc];
+    localNotationList.push(formatMoveNotation(localBoard, chosen));
+    stats.movesPlayed += 1;
+
+    localBoard = applyMoveToBoard(localBoard, chosen);
+    localLastMove = chosen;
+
+    const opp = localTurn === "w" ? "b" : "w";
+    const putsCheck = isInCheckOnGrid(localBoard, opp, localOffL, localOffR);
+
+    if (p && pieceType(p) === "M" && !chosen.promo) {
+      if (!localRk) {
+        localRk = { r: chosen.tr, c: chosen.tc, fuel: localRkBaseFuel, maxFuel: localRkBaseFuel, pierce: 2 };
+        SoundFX.rocket();
+      } else {
+        localRk.r = chosen.tr;
+        localRk.c = chosen.tc;
+        if (tgt) { SoundFX.capture(); triggerShake("localBoardStage"); }
+        else SoundFX.move();
+      }
+
+      let stop = false;
+      if (tgt) {
+        if (pieceType(tgt) === "P" || pieceType(tgt) === "M") {
+          localRk.fuel = localRk.maxFuel;
+          localRk.pierce = 2;
+        } else if (localRk.pierce > 0) {
+          localRk.pierce -= 1;
+          localRk.fuel -= 1;
+        } else {
+          stop = true;
+        }
+      } else {
+        localRk.fuel -= 1;
+      }
+
+      if (putsCheck) { stop = true; SoundFX.check(); }
+
+      if (!stop && localRk.fuel > 0) {
+        const nextSteps = getLegalMovesOnGrid(localBoard, localTurn, localOffL, localOffR, true).filter(
+          m => m.fr === localRk.r && m.fc === localRk.c
+        );
+        if (nextSteps.length > 0) {
+          localSelected = [localRk.r, localRk.c];
+          localLegal = nextSteps;
+          renderLocalBoard();
+          return;
+        }
+      }
+    } else {
+      if (putsCheck) SoundFX.check();
+      else if (tgt) { SoundFX.capture(); triggerShake("localBoardStage"); }
+      else SoundFX.move();
+    }
+
+    finishLocalTurn();
+  }
+
+  function performLocalShift(which, delta) {
+    if (!MODE_META[localActiveMode].shifting) return;
+    if (localTransitioning || localRk || pendingPromotion || pendingAnomaly) return;
+    const nL = which === "L" ? localOffL + delta : localOffL;
+    const nR = which === "R" ? localOffR + delta : localOffR;
+    if (Math.abs(nL) > 2 || Math.abs(nR) > 2) return;
+    if (isInCheckOnGrid(localBoard, localTurn, nL, nR)) return;
+
+    localHistory.push({
+      board: cloneBoard(localBoard), offL: localOffL, offR: localOffR,
+      turn: localTurn, lastMove: localLastMove ? { ...localLastMove } : null,
+      flipped: localFlipped, rkBaseFuel: localRkBaseFuel, freeShiftsLocal
+    });
+    localOffL = nL;
+    localOffR = nR;
+    SoundFX.shift();
+    triggerShake("localBoardStage");
+    localNotationList.push(`${delta < 0 ? "⬆" : "⬇"}${which}-Shift`);
+    stats.movesPlayed += 1;
+    localLastMove = null;
+
+    if (freeShiftsLocal > 0) {
+      freeShiftsLocal -= 1;
+      document.getElementById("localAnomalyStatusBanner").textContent =
+        `Shift Surge used! ${freeShiftsLocal} free shift left — make your move!`;
+      renderLocalBoard();
+      persistState();
+      return;
+    }
+    finishLocalTurn();
+  }
+
+  function onLocalSquareClick(r, c) {
+    if (localTransitioning || pendingPromotion || pendingAnomaly) return;
+    if (localRk) {
+      const chosen = localLegal.find(m => m.tr === r && m.tc === c);
+      if (chosen) executeLocalMove({ ...chosen });
+      return;
+    }
+
+    const p = localBoard[r][c];
+    if (localSelected) {
+      const chosen = localLegal.find(m => m.tr === r && m.tc === c);
+      if (chosen) {
+        const copyMove = { ...chosen };
+        if (copyMove.needsPromo) {
+          openPromotionPicker("local", copyMove, localTurn);
+          return;
+        }
+        executeLocalMove(copyMove);
+        return;
+      }
+    }
+    if (p && pieceColor(p) === localTurn) {
+      localSelected = [r, c];
+      const allowRocket = MODE_META[localActiveMode].rocket;
+      localLegal = getLegalMovesOnGrid(localBoard, localTurn, localOffL, localOffR, allowRocket).filter(
+        m => m.fr === r && m.fc === c
+      );
+    } else {
+      localSelected = null;
+      localLegal = [];
+    }
+    renderLocalBoard();
+  }
+
+  function startNewLocalGame() {
+    if (localBannerTimer) clearTimeout(localBannerTimer);
+    localTransitioning = false;
+    pendingPromotion = null; pendingAnomaly = null;
+    localRkBaseFuel = 6; freeShiftsLocal = 0;
+    document.getElementById("promoModal").classList.remove("open");
+    document.getElementById("anomalyModal").classList.remove("open");
+    document.getElementById("localTurnOverlay").classList.remove("visible");
+    document.getElementById("localChessboard").classList.remove("flipping-anim");
+    document.getElementById("localAnomalyStatusBanner").textContent = "";
+    localBoard = createInitialBoard();
+    localOffL = 0; localOffR = 0; localTurn = "w"; localRk = null;
+    localSelected = null; localLegal = []; localLastMove = null;
+    localHistory = []; localNotationList = []; localFlipped = false;
+    syncModeControlStates();
+    renderLocalBoard();
+  }
+
+  document.getElementById("shiftLeftUpBtn").addEventListener("click", () => performMainShift("L", -2));
+  document.getElementById("shiftLeftDownBtn").addEventListener("click", () => performMainShift("L", 2));
+  document.getElementById("shiftRightUpBtn").addEventListener("click", () => performMainShift("R", -2));
+  document.getElementById("shiftRightDownBtn").addEventListener("click", () => performMainShift("R", 2));
+  document.getElementById("endMainRocketBtn").addEventListener("click", () => { if (rk && turn === "w") finishMainTurn(); });
+  document.getElementById("anomalyBtn").addEventListener("click", triggerMainAnomaly);
+
+  document.getElementById("localShiftLeftUpBtn").addEventListener("click", () => performLocalShift("L", -2));
+  document.getElementById("localShiftLeftDownBtn").addEventListener("click", () => performLocalShift("L", 2));
+  document.getElementById("localShiftRightUpBtn").addEventListener("click", () => performLocalShift("R", -2));
+  document.getElementById("localShiftRightDownBtn").addEventListener("click", () => performLocalShift("R", 2));
+  document.getElementById("endLocalRocketBtn").addEventListener("click", () => { if (localRk) finishLocalTurn(); });
+  document.getElementById("localAnomalyBtn").addEventListener("click", triggerLocalAnomaly);
+  document.getElementById("localNewGameBtn").addEventListener("click", startNewLocalGame);
+  document.getElementById("localFlipBtn").addEventListener("click", () => {
+    if (localTransitioning) return;
+    localFlipped = !localFlipped;
+    renderLocalBoard();
+  });
+  document.getElementById("localUndoBtn").addEventListener("click", () => {
+    if (!localHistory.length || localTransitioning) return;
+    const prev = localHistory.pop();
+    localBoard = prev.board; localOffL = prev.offL || 0; localOffR = prev.offR || 0;
+    localTurn = prev.turn; localLastMove = prev.lastMove; localFlipped = prev.flipped;
+    localRkBaseFuel = prev.rkBaseFuel || 6; freeShiftsLocal = prev.freeShiftsLocal || 0;
+    localRk = null; localNotationList.pop(); localSelected = null; localLegal = [];
+    renderLocalBoard();
+  });
+
+  function renderLessons() {
+    const listEl = document.getElementById("lessonList");
+    listEl.innerHTML = "";
+    LESSONS.forEach((les, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `lesson-item-btn ${idx === currentLessonIndex ? "active" : ""}`;
+      btn.textContent = `${les.title}${completedLessons.has(idx) ? " ✓" : ""}`;
+      btn.addEventListener("click", () => { currentLessonIndex = idx; renderActiveLesson(); });
+      listEl.appendChild(btn);
+    });
+  }
+
+  function renderActiveLesson() {
+    renderLessons();
+    const les = LESSONS[currentLessonIndex];
+    document.getElementById("lessonProgressBadge").textContent = `Lesson ${currentLessonIndex + 1} of ${LESSONS.length}`;
+    document.getElementById("lessonTitle").textContent = les.title;
+    document.getElementById("lessonContent").innerHTML = les.body;
+    document.getElementById("quizQuestion").textContent = les.question;
+    document.getElementById("quizFeedback").textContent = "";
+
+    const optsEl = document.getElementById("quizOptions");
+    optsEl.innerHTML = "";
+    les.options.forEach((optText, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn";
+      b.style.textAlign = "left";
+      b.textContent = optText;
+      b.addEventListener("click", () => {
+        const fb = document.getElementById("quizFeedback");
+        if (idx === les.correct) {
+          completedLessons.add(currentLessonIndex);
+          SoundFX.move();
+          fb.style.color = "#86efac";
+          fb.textContent = `Correct! ${les.explain}`;
+          renderLessons(); renderStats(); persistState();
+        } else {
+          fb.style.color = "#fca5a5";
+          fb.textContent = "Try another answer or click Professor Cue!";
+        }
+      });
+      optsEl.appendChild(b);
+    });
+  }
+
+  document.getElementById("teacherBotBtn").addEventListener("click", () => {
+    const av = document.getElementById("teacherAvatar");
+    av.textContent = "⚡";
+    setTimeout(() => { av.textContent = "🎓"; }, 420);
+    if (completedLessons.has(currentLessonIndex) && currentLessonIndex < LESSONS.length - 1) {
+      currentLessonIndex += 1;
+    }
+    completedLessons.add(currentLessonIndex);
+    renderActiveLesson(); renderStats(); persistState();
+    const fb = document.getElementById("quizFeedback");
+    fb.style.color = "var(--accent)";
+    fb.textContent = `Professor Cue: ${LESSONS[currentLessonIndex].explain}`;
+  });
+
+  document.getElementById("nextLessonBtn").addEventListener("click", () => {
+    completedLessons.add(currentLessonIndex);
+    currentLessonIndex = (currentLessonIndex + 1) % LESSONS.length;
+    renderActiveLesson(); renderStats(); persistState();
+  });
+
+  function loadPuzzle(idx) {
+    puzzleIndex = (idx + PUZZLES.length) % PUZZLES.length;
+    const puz = PUZZLES[puzzleIndex];
+    puzzleBoard = cloneBoard(puz.setup);
+    puzzleOffL = puz.offL || 0;
+    puzzleOffR = puz.offR || 0;
+    puzzleSelected = null; puzzleLegal = [];
+    document.getElementById("puzzleBadge").textContent = `Puzzle ${puzzleIndex + 1} of ${PUZZLES.length}`;
+    document.getElementById("puzzleTitle").textContent = puz.title;
+    document.getElementById("puzzlePrompt").textContent = puz.prompt;
+    document.getElementById("puzzleFeedback").textContent = solvedPuzzles.has(puzzleIndex) ? puz.successMsg : "";
+    document.getElementById("puzzleFeedback").style.color = "#86efac";
+    document.getElementById("puzzleClue").textContent = "";
+    renderPuzzleBoard();
+  }
+
+  function renderPuzzleBoard() {
+    renderPuzzleGridInto(
+      document.getElementById("puzzleBoard"),
+      puzzleBoard, puzzleOffL, puzzleOffR, puzzleSelected, puzzleLegal, null, false, onPuzzleSquareClick
+    );
+    document.getElementById("puzShiftLeftUpBtn").disabled = puzzleOffL <= -2;
+    document.getElementById("puzShiftLeftDownBtn").disabled = puzzleOffL >= 2;
+    document.getElementById("puzShiftRightUpBtn").disabled = puzzleOffR <= -2;
+    document.getElementById("puzShiftRightDownBtn").disabled = puzzleOffR >= 2;
+  }
+
+  function shiftPuzzleHalf(which, delta) {
+    const nL = which === "L" ? puzzleOffL + delta : puzzleOffL;
+    const nR = which === "R" ? puzzleOffR + delta : puzzleOffR;
+    if (Math.abs(nL) > 2 || Math.abs(nR) > 2) return;
+    puzzleOffL = nL;
+    puzzleOffR = nR;
+    puzzleSelected = null;
+    puzzleLegal = [];
+    SoundFX.shift();
+    renderPuzzleBoard();
+  }
+
+  function onPuzzleSquareClick(r, c) {
+    const puz = PUZZLES[puzzleIndex];
+    const p = puzzleBoard[r][c];
+    if (puzzleSelected) {
+      const move = puzzleLegal.find(m => m.tr === r && m.tc === c);
+      if (move) {
+        const sol = puz.solution;
+        const fb = document.getElementById("puzzleFeedback");
+        if (move.fr === sol.fr && move.fc === sol.fc && move.tr === sol.tr && move.tc === sol.tc) {
+          puzzleBoard = applyMoveToBoard(puzzleBoard, move);
+          solvedPuzzles.add(puzzleIndex);
+          SoundFX.capture();
+          fb.style.color = "#86efac";
+          fb.textContent = puz.successMsg;
+          renderStats(); persistState();
+        } else {
+          fb.style.color = "#fca5a5";
+          fb.textContent = "Not quite—check board shifts or hit Reset and try again.";
+        }
+        puzzleSelected = null; puzzleLegal = [];
+        renderPuzzleBoard();
+        return;
+      }
+    }
+    if (p && pieceColor(p) === "w") {
+      puzzleSelected = [r, c];
+      puzzleLegal = rawMovesOnGrid(puzzleBoard, r, c, puzzleOffL, puzzleOffR);
+    } else {
+      puzzleSelected = null; puzzleLegal = [];
+    }
+    renderPuzzleBoard();
+  }
+
+  document.getElementById("puzShiftLeftUpBtn").addEventListener("click", () => shiftPuzzleHalf("L", -2));
+  document.getElementById("puzShiftLeftDownBtn").addEventListener("click", () => shiftPuzzleHalf("L", 2));
+  document.getElementById("puzShiftRightUpBtn").addEventListener("click", () => shiftPuzzleHalf("R", -2));
+  document.getElementById("puzShiftRightDownBtn").addEventListener("click", () => shiftPuzzleHalf("R", 2));
+  document.getElementById("prevPuzzleBtn").addEventListener("click", () => loadPuzzle(puzzleIndex - 1));
+  document.getElementById("nextPuzzleBtn").addEventListener("click", () => loadPuzzle(puzzleIndex + 1));
+  document.getElementById("resetPuzzleBtn").addEventListener("click", () => loadPuzzle(puzzleIndex));
+  document.getElementById("puzzleTipBtn").addEventListener("click", () => {
+    document.getElementById("puzzleClue").textContent = `Clue: ${PUZZLES[puzzleIndex].clue}`;
+  });
+
+  function renderStats() {
+    document.getElementById("statElo").textContent = profile.elo;
+    document.getElementById("statStreak").textContent = stats.winStreak;
+    document.getElementById("statBestStreak").textContent = stats.bestStreak;
+    document.getElementById("statBossTier").textContent = `${stats.gauntletIndex + 1}/${DEFAULT_BOTS.length}`;
+    document.getElementById("statGames").textContent = stats.gamesStarted;
+    document.getElementById("statMoves").textContent = stats.movesPlayed;
+    document.getElementById("statLessons").textContent = `${completedLessons.size}/${LESSONS.length}`;
+    document.getElementById("statPuzzles").textContent = `${solvedPuzzles.size}/${PUZZLES.length}`;
+
+    const nextBoss = DEFAULT_BOTS[stats.gauntletIndex] || DEFAULT_BOTS[DEFAULT_BOTS.length - 1];
+    document.getElementById("bossGauntletBanner").textContent =
+      `Boss Gauntlet Target: ${nextBoss.name} (Level ${stats.gauntletIndex + 1}/11 • ${nextBoss.elo} Elo) • Current Streak: ${stats.winStreak} (Best: ${stats.bestStreak})`;
+
+    const badges = [
+      { title: "First Break", desc: "Start a game in Turbo Chess V1.", unlocked: stats.gamesStarted >= 1 },
+      { title: "Streak Starter", desc: "Win 2 games in a row vs. bots.", unlocked: stats.bestStreak >= 2 },
+      { title: "Elo Climber", desc: "Reach 50+ Elo.", unlocked: profile.elo >= 50 },
+      { title: "8-Ball Pupil", desc: "Complete at least 1 lesson.", unlocked: completedLessons.size >= 1 },
+      { title: "Shift Tactician", desc: "Solve at least 1 puzzle (including shift puzzles).", unlocked: solvedPuzzles.size >= 1 },
+      { title: "Turbo Scholar", desc: "Complete all 5 lessons.", unlocked: completedLessons.size === LESSONS.length }
+    ];
+
+    const list = document.getElementById("achieveList");
+    list.innerHTML = "";
+    badges.forEach(b => {
+      const div = document.createElement("div");
+      div.className = `achieve-card ${b.unlocked ? "unlocked" : ""}`;
+      div.innerHTML = `
+        <div style="font-weight:700;font-size:0.92rem;">${b.unlocked ? "🏆 " : "🔒 "}${b.title}</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">${b.desc}</div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById("resetStatsBtn").addEventListener("click", () => {
+    stats = { gamesStarted: 1, movesPlayed: 0, winStreak: 0, bestStreak: 0, gauntletIndex: 0 };
+    profile.elo = 0;
+    completedLessons.clear(); solvedPuzzles.clear();
+    applyVisualSettings(); renderLessons(); renderStats(); persistState();
+  });
+
+  document.getElementById("saveProfileBtn").addEventListener("click", () => {
+    const newName = document.getElementById("playerNameInput").value.trim() || "Challenger";
+    profile.name = newName;
+    profile.avatar = document.getElementById("playerAvatarSelect").value;
+    profile.tagline = document.getElementById("playerTaglineInput").value.trim() || "Pocket Sniper";
+    applyVisualSettings(); updateGameStatus(); persistState();
+    document.getElementById("profileSavedMsg").textContent = "Profile saved!";
+  });
+
+  document.getElementById("openCustomBtn").addEventListener("click", () => {
+    document.getElementById("customDrawer").classList.toggle("open");
+  });
+
+  document.getElementById("saveCustomBtn").addEventListener("click", () => {
+    profile.pieceFill = document.getElementById("pieceFillSelect").value;
+    profile.pieceStyle = document.getElementById("pieceStyleSelect").value;
+    profile.texture = document.getElementById("textureSelect").value;
+    profile.pieceScale = document.getElementById("pieceScaleSelect").value;
+    profile.boardRadius = document.getElementById("boardRadiusSelect").value;
+    applyVisualSettings(); renderBoard(); renderLocalBoard(); renderPuzzleBoard(); persistState();
+    document.getElementById("profileSavedMsg").textContent = "Customizations saved!";
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setBoardZoom(false);
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("themeSelect").addEventListener("change", (e) => {
+    profile.theme = e.target.value;
+    applyVisualSettings(); persistState();
+  });
+
+  document.getElementById("newGameBtn").addEventListener("click", startNewGame);
+  document.getElementById("flipBtn").addEventListener("click", () => {
+    flipped = !flipped;
+    renderBoard();
+  });
+
+  document.getElementById("undoBtn").addEventListener("click", () => {
+    if (!history.length) return;
+    while (history.length && turn !== "w") {
+      const prev = history.pop();
+      board = prev.board; offL = prev.offL || 0; offR = prev.offR || 0;
+      turn = prev.turn; lastMove = prev.lastMove;
+      rkBaseFuel = prev.rkBaseFuel || 6; freeShiftsMain = prev.freeShiftsMain || 0;
+      moveNotationList.pop();
+    }
+    if (history.length && turn === "w") {
+      const prev = history.pop();
+      board = prev.board; offL = prev.offL || 0; offR = prev.offR || 0;
+      turn = prev.turn; lastMove = prev.lastMove;
+      rkBaseFuel = prev.rkBaseFuel || 6; freeShiftsMain = prev.freeShiftsMain || 0;
+      moveNotationList.pop();
+    }
+    rk = null;
+    hintSquares = null;
+    gameEloSettled = false;
+    document.getElementById("eloResultBanner").textContent = "";
+    selectedSq = null; legalMovesForSelected = [];
+    renderBoard();
+  });
+
+  document.getElementById("hintBtn").addEventListener("click", () => {
+    if (turn !== "w") return;
+    const allowRocket = MODE_META[playActiveMode].rocket;
+    const legal = getLegalMovesOnGrid(board, "w", offL, offR, allowRocket);
+    if (!legal.length) return;
+
+    let best = legal[0], bestVal = -Infinity, bestReason = "develops toward the center";
+    for (const m of legal) {
+      let v = 0;
+      const reasons = [];
+      const moving = board[m.fr][m.fc];
+      const cap = board[m.tr][m.tc];
+      const nextB = applyMoveToBoard(board, m);
+
+      if (cap && pieceType(cap) !== "K") {
+        const capVal = PIECE_VALUE[pieceType(cap)] || 100;
+        v += capVal * 0.95;
+        reasons.push(`captures ${PIECE_LABEL[pieceType(cap)]} on ${algebraic(m.tr, m.tc)}`);
+      }
+      if (isInCheckOnGrid(nextB, "b", offL, offR)) {
+        v += 65;
+        reasons.push("puts Black in check");
+      }
+      if (pieceType(moving) === "M") {
+        v += 35;
+        reasons.push("steers Rocket Pawn");
+      }
+      const centerBonus = (7 - (Math.abs(3.5 - m.tr) + Math.abs(3.5 - m.tc))) * 8;
+      v += centerBonus;
+      if (centerBonus >= 24 && !reasons.length) reasons.push("controls central squares");
+
+      if (isSquareAttackedOnGrid(nextB, m.tr, m.tc, "b", offL, offR)) {
+        v -= (PIECE_VALUE[pieceType(moving)] || 100) * 0.75;
+        reasons.push("watch out for recapture");
+      }
+      if (v > bestVal) {
+        bestVal = v;
+        best = m;
+        bestReason = reasons.length ? reasons.join(", ") : "solid positional step";
+      }
+    }
+
+    hintSquares = { fr: best.fr, fc: best.fc, tr: best.tr, tc: best.tc };
+    selectedSq = [best.fr, best.fc];
+    legalMovesForSelected = legal.filter(m => m.fr === best.fr && m.fc === best.fc);
+    renderBoard();
+
+    const pName = PIECE_LABEL[pieceType(board[best.fr][best.fc])] || "Piece";
+    document.getElementById("hintOutput").textContent =
+      `Teacher Hint: Move ${pName} from ${algebraic(best.fr, best.fc)} to ${algebraic(best.tr, best.tc)} (${formatMoveNotation(board, best)}) — ${bestReason}.`;
+  });
+
+  document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+    const val = document.getElementById("adminCodeInput").value.trim();
+    const msg = document.getElementById("adminMsg");
+    if (val === ADMIN_CODE) {
+      adminUnlocked = true;
+      msg.style.color = "#86efac";
+      msg.textContent = "Admin access unlocked.";
+      document.getElementById("adminTools").classList.add("unlocked");
+    } else {
+      msg.style.color = "#fca5a5";
+      msg.textContent = "Invalid admin code.";
+    }
+  });
+
+  document.getElementById("adminSpawnWBtn").addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    transformRandomPawnToRocket(board, "w");
+    renderBoard();
+  });
+
+  document.getElementById("adminSpawnBBtn").addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    transformRandomPawnToRocket(board, "b");
+    renderBoard();
+  });
+
+  document.getElementById("adminForceWhiteBtn").addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    rk = null; turn = "w"; renderBoard();
+  });
+
+  document.getElementById("adminClearLogBtn").addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    moveNotationList = []; renderMoveLog();
+  });
+
+  document.getElementById("adminUnlockAllLessonsBtn").addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    LESSONS.forEach((_, idx) => completedLessons.add(idx));
+    renderActiveLesson(); renderStats(); persistState();
+  });
+
+  document.getElementById("adminEightBallBtn").addEventListener("click", () => {
+    if (!adminUnlocked) return;
+    profile.theme = "eight-ball"; applyVisualSettings(); persistState();
+  });
+
+  loadSavedState();
+  renderBotRoster();
+  applyVisualSettings();
+  renderActiveLesson();
+  loadPuzzle(0);
+  syncModeControlStates();
+  startNewGame();
+  startNewLocalGame();
+})();
+</script>
+</body>
+</html>
